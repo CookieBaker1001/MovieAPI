@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Movie.Core.DTO;
-using Movie.Core.Interface;
-using Movie.Core.Model;
+using Movie.Core.DomainContracts;
+
+namespace MovieAPI.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -48,7 +49,7 @@ public class ActorsController : ControllerBase
     // POST: api/actors
     // Post a new actor
     [HttpPost]
-    public async Task<ActionResult<Actor>> PostActor(ActorCreateDto actorDto)
+    public async Task<ActionResult<ActorDto>> PostActor(ActorCreateDto actorDto)
     {
         var result = await _actorRepository.PostActor(actorDto);
         return CreatedAtAction("PostActor", new { id = result.Id }, actorDto);

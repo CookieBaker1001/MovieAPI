@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Movie.Core.DomainContracts;
 using Movie.Core.DTO;
-using Movie.Core.Interface;
 using Movie.Core.Model;
 using Movie.Data.Context;
 
@@ -97,7 +97,7 @@ public class ActorRepository : IActorRepository
         return true;
     }
 
-    public async Task<Actor> PostActor(ActorCreateDto actorDto)
+    public async Task<ActorDto> PostActor(ActorCreateDto actorDto)
     {
         var actor = new Actor
         {
@@ -107,7 +107,14 @@ public class ActorRepository : IActorRepository
         _context.Actors.Add(actor);
         await _context.SaveChangesAsync();
 
-        return actor;
+        var actorToReturn = new ActorDto
+        {
+            Id = actor.Id,
+            Name = actor.Name,
+            BirthYear = actor.BirthYear
+        };
+
+        return actorToReturn;
     }
 
     public async Task<bool> PutActor(int? actorId, ActorUpdateDto actorDto)
@@ -135,7 +142,7 @@ public class ActorRepository : IActorRepository
         }
         catch (DbUpdateConcurrencyException)
         {
-            if (!ActorExists(actorId))
+            if (!await AnyAsync(actorId.Value))
             {
                 return false;
             }
@@ -162,8 +169,8 @@ public class ActorRepository : IActorRepository
         return true;
     }
 
-    private bool ActorExists(int? id)
+    public async Task<bool> AnyAsync(int actorId)
     {
-        return _context.Actors.Any(e => e.Id == id);
+        return await _context.Actors.AnyAsync(e => e.Id == actorId);
     }
 }

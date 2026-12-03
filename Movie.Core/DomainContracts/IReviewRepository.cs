@@ -1,9 +1,6 @@
 ﻿using Movie.Core.DTO;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace Movie.Core.Interface;
+namespace Movie.Core.DomainContracts;
 
 public interface IReviewRepository
 {

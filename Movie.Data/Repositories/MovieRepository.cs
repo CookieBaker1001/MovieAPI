@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Movie.Core.DomainContracts;
 using Movie.Core.DTO;
 using Movie.Core.Model;
 using Movie.Data.Context;
@@ -46,35 +47,35 @@ namespace Movie.Data.Repositories
         }
 
         // GET: api/movies/5
-        public async Task<MovieDto?> GetMovie(int movieId, bool? withActors)
+        public async Task<IMovieDto?> GetMovie(int movieId, bool? withActors)
         {
             var movie = await _context.Movies.FindAsync(movieId);
 
             if (movie is null)
                 return null;
 
-            //if (withActors.HasValue && withActors.Value)
-            //{
-            //    var actors = await _context.Actors
-            //        .Where(a => a.Movies.Any(m => m.Id == movieId))
-            //        .ToListAsync();
-            //    List<ActorDto> actorsDto = actors.Select(a => new ActorDto
-            //    {
-            //        Id = a.Id,
-            //        Name = a.Name,
-            //        BirthYear = a.BirthYear
-            //    }).ToList();
-            //    var movieWithActorsToReturn = new MovieWithActorsDto
-            //    {
-            //        Id = movie.Id,
-            //        Title = movie.Title,
-            //        Year = movie.Year,
-            //        Duration = movie.Duration,
-            //        Actors = actorsDto
-            //    };
+            if (withActors.HasValue && withActors.Value)
+            {
+                var actors = await _context.Actors
+                    .Where(a => a.Movies.Any(m => m.Id == movieId))
+                    .ToListAsync();
+                List<ActorDto> actorsDto = actors.Select(a => new ActorDto
+                {
+                    Id = a.Id,
+                    Name = a.Name,
+                    BirthYear = a.BirthYear
+                }).ToList();
+                var movieWithActorsToReturn = new MovieWithActorsDto
+                {
+                    Id = movie.Id,
+                    Title = movie.Title,
+                    Year = movie.Year,
+                    Duration = movie.Duration,
+                    Actors = actorsDto
+                };
 
-            //    return movieWithActorsToReturn;
-            //}
+                return movieWithActorsToReturn;
+            }
 
             var movieToReturn = new MovieDto
             {
@@ -206,7 +207,7 @@ namespace Movie.Data.Repositories
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!MovieExists(movieId))
+                if (!await AnyAsync(movieId.Value))
                 {
                     return false;
                 }
@@ -232,9 +233,9 @@ namespace Movie.Data.Repositories
             return true;
         }
 
-        private bool MovieExists(int? id)
+        public async Task<bool> AnyAsync(int id)
         {
-            return _context.Movies.Any(e => e.Id == id);
+            return await _context.Movies.AnyAsync(e => e.Id == id);
         }
     }
 }

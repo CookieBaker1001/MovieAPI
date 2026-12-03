@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Movie.Core.DTO;
-using Movie.Core.Interface;
+using Movie.Core.DomainContracts;
 using Movie.Core.Model;
 using Movie.Data.Context;
 

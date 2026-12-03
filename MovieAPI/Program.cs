@@ -1,4 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using Movie.Core.DTO;
+using Movie.Core.Interface;
+using Movie.Data.Context;
+using Movie.Data.Repositories;
 
 namespace MovieAPI
 {
@@ -10,10 +14,17 @@ namespace MovieAPI
             var connectionString = builder.Configuration.GetConnectionString("MovieAPIContext") ?? throw new InvalidOperationException("Connection string 'MovieAPIContext' not found.");
 
             builder.Services.AddDbContext<MovieAPIContext>(options => options.UseSqlServer(connectionString));
+            builder.Services.AddScoped<IMovieRepository, MovieRepository>();
+            builder.Services.AddScoped<IActorRepository, ActorRepository>();
+            builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 
             // Add services to the container.
-
-            builder.Services.AddControllers();
+            builder.Services.AddControllers()
+                .AddJsonOptions(options =>
+                {
+                    options.JsonSerializerOptions.ReferenceHandler =
+                        System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+                });
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 

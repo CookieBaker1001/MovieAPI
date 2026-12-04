@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="Movie.Core/Movie.Core.csproj" Id="3e8e86ad-fcad-481e-883e-5345d4c0a0e3" />
+  <Project Path="Movie.Data/Movie.Data.csproj" Id="6ff0e271-bc74-40c0-9c4d-6ed51ad72b8e" />
   <Project Path="MovieAPI/MovieAPI.csproj" />
 </Solution>

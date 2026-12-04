@@ -41,7 +41,7 @@ public class MoviesController : ControllerBase
     // GET: api/movies/5/details
     // Get details for a specific movie
     [HttpGet("{movieId}/details")]
-    public async Task<ActionResult<MovieDetailDto>> GetMovieDetails(int movieId) 
+    public async Task<ActionResult<MovieSummaryDto>> GetMovieDetails(int movieId) 
     {
         //var result = await _unitOfWork.Movies.GetMovieDetails(movieId);
         var result = await _serviceManager.MovieService.GetMovieDetails(movieId);
@@ -62,7 +62,7 @@ public class MoviesController : ControllerBase
     // POST: api/movies/5
     // Post details to a movie
     [HttpPost("{movieId}")]
-    public async Task<ActionResult<DetailsCreateDto>> PostMovieDetails(int movieId, DetailsCreateDto details)
+    public async Task<ActionResult<MovieDetailsCreateDto>> PostMovieDetails(int movieId, MovieDetailsCreateDto details)
     {
         var result = await _serviceManager.MovieService.PostMovieDetails(movieId, details);
         return CreatedAtAction("PostMovieDetails", result);

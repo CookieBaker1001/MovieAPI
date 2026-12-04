@@ -14,7 +14,7 @@ public class ActorRepository : IActorRepository
         _context = context;
     }
 
-    public async Task<IEnumerable<ActorDto>> GetActors(string? name, int? birthYear)
+    public async Task<IEnumerable<Actor>> GetActors(string? name, int? birthYear)
     {
         var actorsQuery = _context.Actors.AsQueryable();
 
@@ -27,54 +27,66 @@ public class ActorRepository : IActorRepository
             actorsQuery = actorsQuery.Where(a => a.BirthYear == birthYear.Value);
         }
 
-        List<ActorDto> actors = await actorsQuery.Select(a => new ActorDto
-        {
-            Id = a.Id,
-            Name = a.Name,
-            BirthYear = a.BirthYear
-        }).ToListAsync();
+        var actors = await actorsQuery.ToListAsync();
+
+        //List<ActorDto> actors = await actorsQuery.Select(a => new ActorDto
+        //{
+        //    Id = a.Id,
+        //    Name = a.Name,
+        //    BirthYear = a.BirthYear
+        //}).ToListAsync();
 
         return actors;
     }
 
-    public async Task<IActorDto?> GetActor(int actorId, bool? withMovies)
+    public async Task<Actor?> GetActor(int actorId, bool? withMovies)
     {
-        var actor = await _context.Actors.FindAsync(actorId);
+        var actorQuery = _context.Actors.AsQueryable();
 
-        if (actor is null)
-            return null;
-
-        if (withMovies.HasValue && withMovies.Value)
+        if (withMovies.HasValue && withMovies == true) 
         {
-            var movies = await _context.Movies
-                .Where(m => m.Actors.Any(a => a.Id == actorId))
-                .ToListAsync();
-            List<MovieDto> moviesDto = movies.Select(m => new MovieDto
-            {
-                Id = m.Id,
-                Title = m.Title,
-                Year = m.Year,
-                Duration = m.Duration
-            }).ToList();
-            var actorWithMoviesToReturn = new ActorWithMoviesDto
-            {
-                Id = actor.Id,
-                Name = actor.Name,
-                BirthYear = actor.BirthYear,
-                Movies = moviesDto
-            };
-
-            return actorWithMoviesToReturn;
+            actorQuery = actorQuery.Include(a => a.Movies);
         }
 
-        ActorDto actorToReturn = new ActorDto
-        {
-            Id = actor.Id,
-            Name = actor.Name,
-            BirthYear = actor.BirthYear
-        };
+        var actor = await actorQuery.FirstOrDefaultAsync(a => a.Id == actorId);
+        return actor;
 
-        return actorToReturn;
+        //var actor = await _context.Actors.FindAsync(actorId);
+
+        //if (actor is null)
+        //    return null;
+
+        //if (withMovies.HasValue && withMovies.Value)
+        //{
+        //    var movies = await _context.Movies
+        //        .Where(m => m.Actors.Any(a => a.Id == actorId))
+        //        .ToListAsync();
+        //    List<MovieDto> moviesDto = movies.Select(m => new MovieDto
+        //    {
+        //        Id = m.Id,
+        //        Title = m.Title,
+        //        Year = m.Year,
+        //        Duration = m.Duration
+        //    }).ToList();
+        //    var actorWithMoviesToReturn = new ActorWithMoviesDto
+        //    {
+        //        Id = actor.Id,
+        //        Name = actor.Name,
+        //        BirthYear = actor.BirthYear,
+        //        Movies = moviesDto
+        //    };
+
+        //    return actorWithMoviesToReturn;
+        //}
+
+        //ActorDto actorToReturn = new ActorDto
+        //{
+        //    Id = actor.Id,
+        //    Name = actor.Name,
+        //    BirthYear = actor.BirthYear
+        //};
+
+        //return actorToReturn;
     }
 
     public async Task<bool> AddActorToMovie(int movieId, int actorId)
@@ -97,7 +109,7 @@ public class ActorRepository : IActorRepository
         return true;
     }
 
-    public async Task<ActorDto> PostActor(ActorCreateDto actorDto)
+    public async Task<Actor> PostActor(ActorCreateDto actorDto)
     {
         var actor = new Actor
         {
@@ -107,14 +119,16 @@ public class ActorRepository : IActorRepository
         _context.Actors.Add(actor);
         await _context.SaveChangesAsync();
 
-        var actorToReturn = new ActorDto
-        {
-            Id = actor.Id,
-            Name = actor.Name,
-            BirthYear = actor.BirthYear
-        };
+        return actor;
 
-        return actorToReturn;
+        //var actorToReturn = new ActorDto
+        //{
+        //    Id = actor.Id,
+        //    Name = actor.Name,
+        //    BirthYear = actor.BirthYear
+        //};
+
+        //return actorToReturn;
     }
 
     public async Task<bool> PutActor(int? actorId, ActorUpdateDto actorDto)

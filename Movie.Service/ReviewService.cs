@@ -15,19 +15,51 @@ internal class ReviewService : IReviewService
     public async Task<IEnumerable<ReviewDto>> GetReviews()
     {
         var reviews = await _unitOfWork.Reviews.GetReviews();
-        return reviews;
+
+        var reviewsDto = reviews.Select(r => new ReviewDto
+        {
+            Id = r.Id,
+            ReviewerName = r.ReviewerName,
+            Comment = r.Comment,
+            Rating = r.Rating,
+            MovieId = r.MovieId
+        });
+
+        return reviewsDto;
     }
 
     public async Task<IEnumerable<ReviewDto?>> GetReviewsForMovie(int movieId)
     {
         var reviews = await _unitOfWork.Reviews.GetReviewsForMovie(movieId);
-        return reviews;
+
+        if (reviews is null)
+            return null;
+
+        var reviewsDto = reviews.Select(r => new ReviewDto
+        {
+            Id = r.Id,
+            ReviewerName = r.ReviewerName,
+            Comment = r.Comment,
+            Rating = r.Rating,
+            MovieId = r.MovieId
+        });
+
+        return reviewsDto;
     }
 
-    public async Task<ReviewCreateDto?> PostReview(int movieId, ReviewCreateDto incomingReview)
+    public async Task<ReviewDto?> PostReview(int movieId, ReviewCreateDto incomingReview)
     {
         var review = await _unitOfWork.Reviews.PostReview(movieId, incomingReview);
-        return review;
+
+        var reviewDto = new ReviewDto
+        {
+            ReviewerName = review.ReviewerName,
+            Comment = review.Comment,
+            Rating = review.Rating,
+            MovieId = review.MovieId
+        };
+
+        return reviewDto;
     }
 
     public async Task<bool> PutReview(int? reviewId, ReviewUpdateDto reviewDto)

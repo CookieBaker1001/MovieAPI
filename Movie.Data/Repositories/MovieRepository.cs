@@ -15,7 +15,7 @@ public class MovieRepository : IMovieRepository
     }
 
     // GET: api/movies
-    public async Task<IEnumerable<MovieDto>> GetMovies(string? genre, int? year, string? actor)
+    public async Task<IEnumerable<VideoMovie>> GetMovies(string? genre, int? year, string? actor)
     {
         var moviesQuery = _context.Movies.AsQueryable();
 
@@ -35,61 +35,74 @@ public class MovieRepository : IMovieRepository
                 .Where(m => m.Actors.Any(a => a.Name.Contains(actor)));
         }
 
-        var movies = await moviesQuery.Select(m => new MovieDto
-        {
-            Id = m.Id,
-            Title = m.Title,
-            Year = m.Year,
-            Duration = m.Duration,
-        }).ToListAsync();
-
+        var movies = await moviesQuery.ToListAsync();
         return movies;
+
+        //var movies = await moviesQuery.Select(m => new MovieDto
+        //{
+        //    Id = m.Id,
+        //    Title = m.Title,
+        //    Year = m.Year,
+        //    Duration = m.Duration,
+        //}).ToListAsync();
+
+        //return movies;
     }
 
     // GET: api/movies/5
-    public async Task<IMovieDto?> GetMovie(int movieId, bool? withActors)
+    public async Task<VideoMovie?> GetMovie(int movieId, bool? withActors)
     {
-        var movie = await _context.Movies.FindAsync(movieId);
+        //var movieQuery = await _context.Movies.FindAsync(movieId);
+        var movieQuery = _context.Movies.AsQueryable()
+            .Where(m => m.Id == movieId);
+
+        if (withActors.HasValue) { 
+            movieQuery = movieQuery.Include(m => m.Actors);
+        }
+
+        var movie = await movieQuery.FirstOrDefaultAsync();
 
         if (movie is null)
             return null;
 
-        if (withActors.HasValue && withActors.Value)
-        {
-            var actors = await _context.Actors
-                .Where(a => a.Movies.Any(m => m.Id == movieId))
-                .ToListAsync();
-            List<ActorDto> actorsDto = actors.Select(a => new ActorDto
-            {
-                Id = a.Id,
-                Name = a.Name,
-                BirthYear = a.BirthYear
-            }).ToList();
-            var movieWithActorsToReturn = new MovieWithActorsDto
-            {
-                Id = movie.Id,
-                Title = movie.Title,
-                Year = movie.Year,
-                Duration = movie.Duration,
-                Actors = actorsDto
-            };
+        return movie;
 
-            return movieWithActorsToReturn;
-        }
+        //if (withActors.HasValue && withActors.Value)
+        //{
+        //    var actors = await _context.Actors
+        //        .Where(a => a.Movies.Any(m => m.Id == movieId))
+        //        .ToListAsync();
+        //    List<ActorDto> actorsDto = actors.Select(a => new ActorDto
+        //    {
+        //        Id = a.Id,
+        //        Name = a.Name,
+        //        BirthYear = a.BirthYear
+        //    }).ToList();
+        //    var movieWithActorsToReturn = new MovieWithActorsDto
+        //    {
+        //        Id = movie.Id,
+        //        Title = movie.Title,
+        //        Year = movie.Year,
+        //        Duration = movie.Duration,
+        //        Actors = actorsDto
+        //    };
 
-        var movieToReturn = new MovieDto
-        {
-            Id = movie.Id,
-            Title = movie.Title,
-            Year = movie.Year,
-            Duration = movie.Duration,
-        };
+        //    return movieWithActorsToReturn;
+        //}
 
-        return movieToReturn;
+        //var movieToReturn = new MovieDto
+        //{
+        //    Id = movie.Id,
+        //    Title = movie.Title,
+        //    Year = movie.Year,
+        //    Duration = movie.Duration,
+        //};
+
+        //return movieToReturn;
     }
 
     // GET: api/movies/5/details
-    public async Task<MovieDetailDto?> GetMovieDetails(int movieId)
+    public async Task<VideoMovie?> GetMovieDetails(int movieId)
     {
         var movie = await _context.Movies
             .Where(m => m.Id == movieId)
@@ -101,37 +114,39 @@ public class MovieRepository : IMovieRepository
         if (movie is null)
             return null;
 
-        MovieDetails md = movie.Details ?? new MovieDetails();
-        List<Actor> actors = movie.Actors ?? new List<Actor>();
-        List<Review> reviews = movie.Reviews ?? new List<Review>();
+        return movie;
 
-        MovieDetailDto movieDetailToReturn = new MovieDetailDto()
-        {
-            Title = movie.Title,
-            Year = movie.Year,
-            Duration = movie.Duration,
-            Genres = md.Genres,
-            Synopsis = md.Synopsis,
-            Language = md.Language,
-            Budget = md.Budget,
-            Reviews = reviews.Select(r => new ReviewDto()
-            {
-                ReviewerName = r.ReviewerName,
-                Comment = r.Comment,
-                Rating = r.Rating
-            }).ToList(),
-            Actors = actors.Select(a => new ActorDto()
-            {
-                Name = a.Name,
-                BirthYear = a.BirthYear
-            }).ToList()
-        };
+        //MovieDetails md = movie.Details ?? new MovieDetails();
+        //List<Actor> actors = movie.Actors ?? new List<Actor>();
+        //List<Review> reviews = movie.Reviews ?? new List<Review>();
 
-        return movieDetailToReturn;
+        //MovieDetailDto movieDetailToReturn = new MovieDetailDto()
+        //{
+        //    Title = movie.Title,
+        //    Year = movie.Year,
+        //    Duration = movie.Duration,
+        //    Genres = md.Genres,
+        //    Synopsis = md.Synopsis,
+        //    Language = md.Language,
+        //    Budget = md.Budget,
+        //    Reviews = reviews.Select(r => new ReviewDto()
+        //    {
+        //        ReviewerName = r.ReviewerName,
+        //        Comment = r.Comment,
+        //        Rating = r.Rating
+        //    }).ToList(),
+        //    Actors = actors.Select(a => new ActorDto()
+        //    {
+        //        Name = a.Name,
+        //        BirthYear = a.BirthYear
+        //    }).ToList()
+        //};
+
+        //return movieDetailToReturn;
     }
 
     // POST: api/movies
-    public async Task<MovieDto> PostMovie(MovieCreateDto incommingMovie)
+    public async Task<VideoMovie> PostMovie(MovieCreateDto incommingMovie)
     {
         var movieToCreate = new VideoMovie
         {
@@ -142,17 +157,19 @@ public class MovieRepository : IMovieRepository
         _context.Movies.Add(movieToCreate);
         await _context.SaveChangesAsync();
 
-        return new MovieDto
-        {
-            Id = movieToCreate.Id,
-            Title = movieToCreate.Title,
-            Year = movieToCreate.Year,
-            Duration = movieToCreate.Duration
-        };
+        return movieToCreate;
+
+        //return new MovieDto
+        //{
+        //    Id = movieToCreate.Id,
+        //    Title = movieToCreate.Title,
+        //    Year = movieToCreate.Year,
+        //    Duration = movieToCreate.Duration
+        //};
     }
 
     // POST: api/movies/5/details
-    public async Task<DetailsCreateDto?> PostMovieDetails(int movieId, DetailsCreateDto details)
+    public async Task<MovieDetails?> PostMovieDetails(int movieId, MovieDetailsCreateDto details)
     {
         var movie = await _context.Movies
         .Include(m => m.Details)
@@ -165,7 +182,11 @@ public class MovieRepository : IMovieRepository
 
         MovieDetails md = new MovieDetails()
         {
-            Genres = details.Genres,
+            Genres = details.Genres.Select(g => new Genre()
+            {
+                Id = g.Id,
+                GenreName = g.GenreName
+            }).ToList(),
             Synopsis = details.Synopsis,
             Language = details.Language,
             Budget = details.Budget,
@@ -175,7 +196,7 @@ public class MovieRepository : IMovieRepository
         movie.Details = md;
         _context.Movies.Update(movie);
         await _context.SaveChangesAsync();
-        return details;
+        return md;
     }
 
     // PUT: api/movies/5

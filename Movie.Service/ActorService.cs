@@ -16,13 +16,32 @@ internal class ActorService : IActorService
     public async Task<IEnumerable<ActorDto>> GetActors(string? name, int? birthYear)
     {
         var actors = await _unitOfWork.Actors.GetActors(name, birthYear);
-        return actors;
+
+        var actorsDto = actors.Select(a => new ActorDto
+        {
+            Id = a.Id,
+            Name = a.Name,
+            BirthYear = a.BirthYear
+        });
+
+        return actorsDto;
     }
 
-    public async Task<IActorDto?> GetActor(int actorId, bool? withMovies)
+    public async Task<ActorDto?> GetActor(int actorId, bool? withMovies)
     {
         var actor = await _unitOfWork.Actors.GetActor(actorId, withMovies);
-        return actor;
+        
+        if (actor is null)
+            return null;
+
+        var actorDto = new ActorDto
+        {
+            Id = actor.Id,
+            Name = actor.Name,
+            BirthYear = actor.BirthYear
+        };
+
+        return actorDto;
     }
 
     public async Task<bool> AddActorToMovie(int movieId, int actorId)
@@ -31,10 +50,18 @@ internal class ActorService : IActorService
         return result;
     }
 
-    public Task<ActorDto> PostActor(ActorCreateDto actorDto)
+    public async Task<ActorDto> PostActor(ActorCreateDto actorDto)
     {
-        var actor = _unitOfWork.Actors.PostActor(actorDto);
-        return actor;
+        var actor = await _unitOfWork.Actors.PostActor(actorDto);
+
+        var actorToReturn = new ActorDto
+        {
+            Id = actor.Id,
+            Name = actor.Name,
+            BirthYear = actor.BirthYear
+        };
+
+        return actorToReturn;
     }
 
     public async Task<bool> PutActor(int? actorId, ActorUpdateDto actorDto)

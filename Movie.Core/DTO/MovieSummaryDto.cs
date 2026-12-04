@@ -2,13 +2,13 @@
 
 namespace Movie.Core.DTO;
 
-public class MovieDetailDto
+public class MovieSummaryDto
 {
     public string Title { get; set; } = string.Empty;
     public int Year { get; set; }
     public int Duration { get; set; }
 
-    public List<Genre> Genres { get; set; } = new List<Genre>();
+    public List<GenreDto> Genres { get; set; } = new List<GenreDto>();
     public string? Synopsis { get; set; } = string.Empty;
     public string? Language { get; set; } = string.Empty;
     public int? Budget { get; set; }

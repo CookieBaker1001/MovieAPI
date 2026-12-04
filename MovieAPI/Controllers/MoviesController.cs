@@ -9,10 +9,10 @@ namespace MovieAPI.Controllers;
 [ApiController]
 public class MoviesController : ControllerBase
 {
-    private readonly IMovieRepository _movieRepository;
-    public MoviesController(IMovieRepository movieRepository)
+    private readonly IUnitOfWork _unitOfWork;
+    public MoviesController(IUnitOfWork unitOfWork)
     {
-        _movieRepository = movieRepository;
+        _unitOfWork = unitOfWork;
     }
 
     // GET: api/movies
@@ -20,7 +20,8 @@ public class MoviesController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies([FromQuery] string? genre, int? year, string? actor)
     {
-        var result = await _movieRepository.GetMovies(genre, year, actor);
+        var result = await _unitOfWork.Movies.GetMovies(genre, year, actor);
+        //var result = await _movieRepository.GetMovies(genre, year, actor);
         return Ok(result);
     }
 
@@ -29,7 +30,8 @@ public class MoviesController : ControllerBase
     [HttpGet("{movieId}")]
     public async Task<ActionResult<IMovieDto>> GetMovie(int movieId, [FromQuery] bool? withActors)
     {
-        var result = await _movieRepository.GetMovie(movieId, withActors);
+        //var result = await _movieRepository.GetMovie(movieId, withActors);
+        var result = await _unitOfWork.Movies.GetMovie(movieId, withActors);
         if (result is null)
             return NotFound($"Movie with id {movieId} does not exist.");
         return Ok(result);
@@ -40,7 +42,8 @@ public class MoviesController : ControllerBase
     [HttpGet("{movieId}/details")]
     public async Task<ActionResult<MovieDetailDto>> GetMovieDetails(int movieId) 
     {
-        var result = await _movieRepository.GetMovieDetails(movieId);
+        //var result = await _movieRepository.GetMovieDetails(movieId);
+        var result = await _unitOfWork.Movies.GetMovieDetails(movieId);
         if (result is null)
             return NotFound($"Details for movie with id {movieId} do not exist.");
         return Ok(result);
@@ -51,7 +54,7 @@ public class MoviesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<MovieCreateDto>> PostMovie(MovieCreateDto incommingMovie)
     {
-        var result = await _movieRepository.PostMovie(incommingMovie);
+        var result = await _unitOfWork.Movies.PostMovie(incommingMovie);
         return CreatedAtAction("PostMovie", new { id = result.Id }, result);
     }
 
@@ -60,7 +63,7 @@ public class MoviesController : ControllerBase
     [HttpPost("{movieId}")]
     public async Task<ActionResult<DetailsCreateDto>> PostMovieDetails(int movieId, DetailsCreateDto details)
     {
-        var result = await _movieRepository.PostMovieDetails(movieId, details);
+        var result = await _unitOfWork.Movies.PostMovieDetails(movieId, details);
         return CreatedAtAction("PostMovieDetails", result);
     }
 
@@ -69,7 +72,7 @@ public class MoviesController : ControllerBase
     [HttpPut("{movieId}")]
     public async Task<IActionResult> PutMovie(int? movieId, MovieUpdateDto movieDto)
     {
-        var result = await _movieRepository.PutMovie(movieId, movieDto);
+        var result = await _unitOfWork.Movies.PutMovie(movieId, movieDto);
         if (!result)
             return NotFound($"Movie with id {movieId} does not exist.");
         return NoContent();
@@ -80,7 +83,7 @@ public class MoviesController : ControllerBase
     [HttpDelete("{movieId}")]
     public async Task<IActionResult> DeleteMovie(int? movieId)
     {
-        var result = await _movieRepository.DeleteMovie(movieId);
+        var result = await _unitOfWork.Movies.DeleteMovie(movieId);
         if (!result)
             return NotFound($"Movie with id {movieId} does not exist.");
         return NoContent();

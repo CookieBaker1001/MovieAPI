@@ -1,9 +1,8 @@
-﻿namespace Movie.Core.DTO
+﻿namespace Movie.Core.DTO;
+
+public class ActorUpdateDto
 {
-    public class ActorUpdateDto
-    {
-        public int Id { get; set; }
-        public string? Name { get; set; } = string.Empty;
-        public int? BirthYear { get; set; }
-    }
+    public int Id { get; set; }
+    public string? Name { get; set; } = string.Empty;
+    public int? BirthYear { get; set; }
 }

@@ -9,10 +9,10 @@ namespace MovieAPI.Controllers;
 [ApiController]
 public class ActorsController : ControllerBase
 {
-    private readonly IActorRepository _actorRepository;
-    public ActorsController(IActorRepository actorRepository)
+    private readonly IUnitOfWork _unitOfWork;
+    public ActorsController(IUnitOfWork unitOfWork)
     {
-        _actorRepository = actorRepository;
+        _unitOfWork = unitOfWork;
     }
 
     // GET: api/actors
@@ -20,7 +20,7 @@ public class ActorsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ActorDto>>> GetActors([FromQuery] string? name, int? birthYear)
     {
-        var result = await _actorRepository.GetActors(name, birthYear);
+        var result = await _unitOfWork.Actors.GetActors(name, birthYear);
         return Ok(result);
     }
 
@@ -29,7 +29,7 @@ public class ActorsController : ControllerBase
     [HttpGet("{actorId}")]
     public async Task<ActionResult<IActorDto>> GetActor(int actorId, [FromQuery] bool? withMovies)
     {
-        var result = await _actorRepository.GetActor(actorId, withMovies);
+        var result = await _unitOfWork.Actors.GetActor(actorId, withMovies);
         if (result is null)
             return NotFound($"Actor with id {actorId} does not exist.");
         return Ok(result);
@@ -40,7 +40,7 @@ public class ActorsController : ControllerBase
     [HttpPost("{movieId}/actors/{actorId}")]
     public async Task<ActionResult> AddActorToMovie(int movieId, int actorId)
     {
-        var result = await _actorRepository.AddActorToMovie(movieId, actorId);
+        var result = await _unitOfWork.Actors.AddActorToMovie(movieId, actorId);
         if (!result)
             return NotFound($"Movie with id {movieId} or actor with id {actorId} does not exist.");
         return Ok();
@@ -51,7 +51,7 @@ public class ActorsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ActorDto>> PostActor(ActorCreateDto actorDto)
     {
-        var result = await _actorRepository.PostActor(actorDto);
+        var result = await _unitOfWork.Actors.PostActor(actorDto);
         return CreatedAtAction("PostActor", new { id = result.Id }, actorDto);
     }
 
@@ -60,7 +60,7 @@ public class ActorsController : ControllerBase
     [HttpPut("{actorId}")]
     public async Task<IActionResult> PutActor(int? actorId, ActorUpdateDto actorDto)
     {
-        var result = await _actorRepository.PutActor(actorId, actorDto);
+        var result = await _unitOfWork.Actors.PutActor(actorId, actorDto);
         if (!result)
             return NotFound($"Actor with id {actorId} does not exist or the provided actor id does not match the id in the request body.");
         return NoContent();
@@ -71,7 +71,7 @@ public class ActorsController : ControllerBase
     [HttpDelete("{actorId}")]
     public async Task<IActionResult> DeleteActor(int? actorId)
     {
-        var result = await _actorRepository.DeleteActor(actorId);
+        var result = await _unitOfWork.Actors.DeleteActor(actorId);
         if (!result)
             return NotFound($"Actor with id {actorId} does not exist.");
         return NoContent();

@@ -9,10 +9,10 @@ namespace MovieAPI.Controllers;
 [ApiController]
 public class ReviewsController : ControllerBase
 {
-    private readonly IReviewRepository _reviewRepository;
-    public ReviewsController(IReviewRepository reviewRepository)
+    private readonly IUnitOfWork _unitOfWork;
+    public ReviewsController(IUnitOfWork unitOfWork)
     {
-        _reviewRepository = reviewRepository;
+        _unitOfWork = unitOfWork;
     }
 
     // GET: api/reviews
@@ -20,7 +20,7 @@ public class ReviewsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ReviewDto>>> GetReviews()
     {
-        var result = await _reviewRepository.GetReviews();
+        var result = await _unitOfWork.Reviews.GetReviews();
         return Ok(result);
     }
 
@@ -29,7 +29,7 @@ public class ReviewsController : ControllerBase
     [HttpGet("{movieId}")]
     public async Task<ActionResult<IEnumerable<ReviewDto>>> GetReviewsForMovie(int movieId)
     {
-        var result = await _reviewRepository.GetReviewsForMovie(movieId);
+        var result = await _unitOfWork.Reviews.GetReviewsForMovie(movieId);
         if (result is null)
             return NotFound($"Reviews for movie with id {movieId} do not exist.");
         return Ok(result);
@@ -40,7 +40,7 @@ public class ReviewsController : ControllerBase
     [HttpPost("{movieId}")]
     public async Task<ActionResult<ReviewCreateDto>> PostReview(int movieId, ReviewCreateDto incomingReview)
     {
-        var result = await _reviewRepository.PostReview(movieId, incomingReview);
+        var result = await _unitOfWork.Reviews.PostReview(movieId, incomingReview);
         return CreatedAtAction("PostReview", incomingReview);
     }
 
@@ -49,7 +49,7 @@ public class ReviewsController : ControllerBase
     [HttpPut("{reviewId}")]
     public async Task<IActionResult> PutReview(int? reviewId, ReviewUpdateDto reviewDto)
     {
-        var result = await _reviewRepository.PutReview(reviewId, reviewDto);
+        var result = await _unitOfWork.Reviews.PutReview(reviewId, reviewDto);
         if (!result)
             return NotFound($"Review with id {reviewId} does not exist.");
         return NoContent();
@@ -60,7 +60,7 @@ public class ReviewsController : ControllerBase
     [HttpDelete("{reviewId}")]
     public async Task<IActionResult> DeleteReview(int? reviewId)
     {
-        var result = await _reviewRepository.DeleteReview(reviewId);
+        var result = await _unitOfWork.Reviews.DeleteReview(reviewId);
         if (!result)
             return NotFound($"Review with id {reviewId} does not exist.");
         return NoContent();

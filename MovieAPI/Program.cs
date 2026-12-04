@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
-using Movie.Core.DTO;
+using Movie.Contracts;
 using Movie.Core.DomainContracts;
+using Movie.Core.DTO;
 using Movie.Data.Context;
 using Movie.Data.Repositories;
+using Movie.Services;
 
 namespace MovieAPI;
 
@@ -18,6 +20,7 @@ public class Program
         builder.Services.AddScoped<IActorRepository, ActorRepository>();
         builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
         builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+        builder.Services.AddScoped<IServiceManager, ServiceManager>();
 
         // Add services to the container.
         builder.Services.AddControllers()

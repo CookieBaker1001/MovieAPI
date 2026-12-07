@@ -73,18 +73,26 @@ internal class ReviewService : IReviewService
             MovieId = review.MovieId
         };
 
+        await _unitOfWork.CompleteAsync();
+
         return reviewDto;
     }
 
     public async Task<bool> PutReview(int? reviewId, ReviewUpdateDto reviewDto)
     {
         var result = await _unitOfWork.Reviews.PutReview(reviewId, reviewDto);
+
+        if (result) await _unitOfWork.CompleteAsync();
+
         return result;
     }
 
     public async Task<bool> DeleteReview(int? reviewId)
     {
         var result = await _unitOfWork.Reviews.DeleteReview(reviewId);
+
+        if (result) await _unitOfWork.CompleteAsync();
+
         return result;
     }
 }

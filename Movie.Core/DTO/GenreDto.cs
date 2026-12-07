@@ -6,6 +6,5 @@ namespace Movie.Core.DTO;
 
 public class GenreDto
 {
-    public int Id { get; set; }
     public string GenreName { get; set; } = string.Empty;
 }

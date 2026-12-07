@@ -7,6 +7,21 @@ public static class DbSeeder
 {
     public static void Initialize(MovieAPIContext context)
     {
+        if (!context.Genres.Any())
+        {
+            var genres = new List<Genre>
+            {
+                new Genre { GenreName = "Action" },
+                new Genre { GenreName = "Comedy" },
+                new Genre { GenreName = "Crime" },
+                new Genre { GenreName = "Documentary" },
+                new Genre { GenreName = "Drama" },
+                new Genre { GenreName = "Thriller" },
+            };
+            context.Genres.AddRange(genres);
+            context.SaveChanges();
+        }
+
         // Kontrollera om databasen redan har data för att undvika dubbletter
         if (context.Movies.Any())
         {
@@ -16,14 +31,11 @@ public static class DbSeeder
         var movies = new List<VideoMovie>
         {
             new VideoMovie { Title = "De hänsynslösa (Reservoir Dogs)", Year = 1992, Duration = 5940,
+                Genre = new Genre { Id = 4 },
                 Details = new MovieDetails {
                     Synopsis = "Efter ett misslyckat rån där polisen överraskar dem, flyr en grupp kriminella till en lagerlokal.",
                     Language = "Engelska",
-                    Budget = 1200000,
-                    Genres = new List<Genre> {
-                        new Genre { GenreName = "Crime" },
-                        new Genre { GenreName = "Thriller" }
-                    }
+                    Budget = 1200000
                 },
                 Actors = new List<Actor>
                 {
@@ -47,15 +59,12 @@ public static class DbSeeder
                 }
             },
             new VideoMovie { Title = "Monty Python's Life of Brian", Year = 1979, Duration = 5640,
+                Genre = new Genre { Id = 17 },
                 Details = new MovieDetails {
                     Synopsis = "The film's themes of religious satire were controversial at the time of its release, " +
                     "drawing accusations of blasphemy and protests from some religious groups..",
                     Language = "Engelska",
-                    Budget = 4000000,
-                    Genres = new List<Genre> {
-                        new Genre { GenreName = "Comedy" },
-                        new Genre { GenreName = "Satire" }
-                    }
+                    Budget = 4000000
                 },
 
                 Actors = new List<Actor>
@@ -84,17 +93,14 @@ public static class DbSeeder
                     }
                 }
             },
-            new VideoMovie { Title = "Django Unchained", Year = 2012, Duration = 9900, 
-               Details = new MovieDetails {
-               Synopsis = "The film is a highly stylized, revisionist tribute to spaghetti Westerns, with its title referring particularly " + 
+            new VideoMovie { Title = "Django Unchained", Year = 2012, Duration = 9900,
+                Genre = new Genre { Id = 8 },
+                Details = new MovieDetails {
+                    Synopsis = "The film is a highly stylized, revisionist tribute to spaghetti Westerns, with its title referring particularly " + 
                     "to the 1966 Italian film Django by Sergio Corbucci. Development of Django Unchained began in 2007, when Tarantino was writing " +
                     "a book on Corbucci. By April 2011, Tarantino sent his final draft of the script to the Weinstein Company (TWC).",
                     Language = "Engelska",
-                    Budget = 4000000,
-                    Genres = new List<Genre> {
-                        new Genre { GenreName = "Crime" },
-                        new Genre { GenreName = "Thriller" }
-                    }
+                    Budget = 4000000
                 },
                 Actors = new List<Actor>
                 {

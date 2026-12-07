@@ -32,7 +32,7 @@ public class MoviesController : ControllerBase
     // GET: api/movies/5
     // Get a specific movie by id
     [HttpGet("{movieId}")]
-    public async Task<ActionResult<IMovieDto>> GetMovie(int movieId, [FromQuery] bool? withActors)
+    public async Task<ActionResult<MovieDto>> GetMovie(int movieId, [FromQuery] bool? withActors)
     {
         var result = await _serviceManager.MovieService.GetMovie(movieId, withActors);
         //var result = await _unitOfWork.Movies.GetMovie(movieId, withActors);

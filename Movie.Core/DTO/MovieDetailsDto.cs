@@ -8,7 +8,7 @@ namespace Movie.Core.DTO;
 
 public class MovieDetailsDto
 {
-    public List<GenreDto> Genres { get; set; } = new List<GenreDto>();
+    public GenreDto Genre { get; set; } = new GenreDto();
     public string Synopsis { get; set; } = string.Empty;
     public string Language { get; set; } = string.Empty;
     public int Budget { get; set; }

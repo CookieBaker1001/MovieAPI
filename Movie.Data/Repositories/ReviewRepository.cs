@@ -91,7 +91,7 @@ public class ReviewRepository : IReviewRepository
         };
 
         _context.Reviews.Add(reviewToCreate);
-        await _context.SaveChangesAsync();
+        //await _context.SaveChangesAsync();
 
         return reviewToCreate;
     }
@@ -117,21 +117,21 @@ public class ReviewRepository : IReviewRepository
 
         _context.Entry(review).State = EntityState.Modified;
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!ReviewExists(reviewId))
-            {
-                return false;
-            }
-            else
-            {
-                throw;
-            }
-        }
+        //try
+        //{
+        //    await _context.SaveChangesAsync();
+        //}
+        //catch (DbUpdateConcurrencyException)
+        //{
+        //    if (!ReviewExists(reviewId))
+        //    {
+        //        return false;
+        //    }
+        //    else
+        //    {
+        //        throw;
+        //    }
+        //}
 
         return true;
     }
@@ -143,7 +143,7 @@ public class ReviewRepository : IReviewRepository
             return false;
 
         _context.Reviews.Remove(review);
-        await _context.SaveChangesAsync();
+        //await _context.SaveChangesAsync();
 
         return true;
     }

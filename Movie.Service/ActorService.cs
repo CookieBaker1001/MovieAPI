@@ -53,6 +53,9 @@ internal class ActorService : IActorService
     public async Task<bool> AddActorToMovie(int movieId, int actorId)
     {
         var result = await _unitOfWork.Actors.AddActorToMovie(movieId, actorId);
+
+        if (result) await _unitOfWork.CompleteAsync();
+
         return result;
     }
 
@@ -67,18 +70,26 @@ internal class ActorService : IActorService
             BirthYear = actor.BirthYear
         };
 
+        await _unitOfWork.CompleteAsync();
+
         return actorToReturn;
     }
 
     public async Task<bool> PutActor(int? actorId, ActorUpdateDto actorDto)
     {
         var result = await _unitOfWork.Actors.PutActor(actorId, actorDto);
+
+        if (result) await _unitOfWork.CompleteAsync();
+
         return result;
     }
 
     public async Task<bool> DeleteActor(int? actorId)
     {
         var result = await _unitOfWork.Actors.DeleteActor(actorId);
+
+        if (result) await _unitOfWork.CompleteAsync();
+
         return result;
     }
 }

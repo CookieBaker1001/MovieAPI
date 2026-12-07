@@ -67,43 +67,6 @@ public class ActorRepository : IActorRepository
 
         var actor = await actorQuery.FirstOrDefaultAsync(a => a.Id == actorId);
         return actor;
-
-        //var actor = await _context.Actors.FindAsync(actorId);
-
-        //if (actor is null)
-        //    return null;
-
-        //if (withMovies.HasValue && withMovies.Value)
-        //{
-        //    var movies = await _context.Movies
-        //        .Where(m => m.Actors.Any(a => a.Id == actorId))
-        //        .ToListAsync();
-        //    List<MovieDto> moviesDto = movies.Select(m => new MovieDto
-        //    {
-        //        Id = m.Id,
-        //        Title = m.Title,
-        //        Year = m.Year,
-        //        Duration = m.Duration
-        //    }).ToList();
-        //    var actorWithMoviesToReturn = new ActorWithMoviesDto
-        //    {
-        //        Id = actor.Id,
-        //        Name = actor.Name,
-        //        BirthYear = actor.BirthYear,
-        //        Movies = moviesDto
-        //    };
-
-        //    return actorWithMoviesToReturn;
-        //}
-
-        //ActorDto actorToReturn = new ActorDto
-        //{
-        //    Id = actor.Id,
-        //    Name = actor.Name,
-        //    BirthYear = actor.BirthYear
-        //};
-
-        //return actorToReturn;
     }
 
     public async Task<bool> AddActorToMovie(int movieId, int actorId)
@@ -121,7 +84,7 @@ public class ActorRepository : IActorRepository
             return false;
 
         movie.Actors.Add(actor);
-        await _context.SaveChangesAsync();
+        //await _context.SaveChangesAsync();
 
         return true;
     }
@@ -134,18 +97,9 @@ public class ActorRepository : IActorRepository
             BirthYear = actorDto.BirthYear
         };
         _context.Actors.Add(actor);
-        await _context.SaveChangesAsync();
+        //await _context.SaveChangesAsync();
 
         return actor;
-
-        //var actorToReturn = new ActorDto
-        //{
-        //    Id = actor.Id,
-        //    Name = actor.Name,
-        //    BirthYear = actor.BirthYear
-        //};
-
-        //return actorToReturn;
     }
 
     public async Task<bool> PutActor(int? actorId, ActorUpdateDto actorDto)
@@ -167,21 +121,21 @@ public class ActorRepository : IActorRepository
 
         _context.Entry(actor).State = EntityState.Modified;
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!await AnyAsync(actorId.Value))
-            {
-                return false;
-            }
-            else
-            {
-                throw;
-            }
-        }
+        //try
+        //{
+        //    await _context.SaveChangesAsync();
+        //}
+        //catch (DbUpdateConcurrencyException)
+        //{
+        //    if (!await AnyAsync(actorId.Value))
+        //    {
+        //        return false;
+        //    }
+        //    else
+        //    {
+        //        throw;
+        //    }
+        //}
 
         return true;
     }
@@ -195,7 +149,7 @@ public class ActorRepository : IActorRepository
         }
 
         _context.Actors.Remove(actor);
-        await _context.SaveChangesAsync();
+        //await _context.SaveChangesAsync();
 
         return true;
     }

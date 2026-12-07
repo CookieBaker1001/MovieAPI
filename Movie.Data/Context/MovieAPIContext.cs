@@ -21,22 +21,27 @@ public class MovieAPIContext : DbContext
     {
         modelBuilder.Entity<VideoMovie>()
             .ToTable("Movies")
-            .HasKey(m => m.Id);
+            .HasKey(vm => vm.Id);
         modelBuilder.Entity<VideoMovie>()
-            .Property(m => m.Title)
+            .Property(vm => vm.Title)
             .IsRequired();
         modelBuilder.Entity<VideoMovie>()
-            .HasOne(m => m.Details)
+            .HasOne(vm => vm.Details)
             .WithOne(md => md.Movie)
             .HasForeignKey<MovieDetails>(md => md.MovieId);
         modelBuilder.Entity<VideoMovie>()
-            .HasMany(m => m.Reviews)
+            .HasMany(vm => vm.Reviews)
             .WithOne(r => r.Movie)
             .HasForeignKey(r => r.MovieId)
             .IsRequired();
         modelBuilder.Entity<VideoMovie>()
-            .HasMany(m => m.Actors)
+            .HasMany(vm => vm.Actors)
             .WithMany(a => a.Movies);
+        modelBuilder.Entity<VideoMovie>()
+            .HasOne(vm => vm.Genre)
+            .WithMany(g => g.Movies)
+            .HasForeignKey(vm => vm.GenreId)
+            .IsRequired();
 
         modelBuilder.Entity<MovieDetails>()
             .ToTable("MovieDetails")
@@ -48,9 +53,6 @@ public class MovieAPIContext : DbContext
         modelBuilder.Entity<Genre>()
             .Property(g => g.GenreName)
             .IsRequired();
-        modelBuilder.Entity<Genre>()
-            .HasMany(g => g.MovieDetails)
-            .WithMany(md => md.Genres);
 
         modelBuilder.Entity<Actor>()
             .ToTable("Actors")

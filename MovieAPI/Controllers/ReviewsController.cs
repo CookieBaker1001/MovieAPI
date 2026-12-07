@@ -2,7 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Movie.Core.DTO;
 using Movie.Core.DomainContracts;
-using Movie.Contracts;
+using Movie.Service.Contracts;
+using Movie.Core.Pagination;
 
 namespace MovieAPI.Controllers;
 
@@ -19,18 +20,18 @@ public class ReviewsController : ControllerBase
     // GET: api/reviews
     // Get all reviews
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ReviewDto>>> GetReviews()
+    public async Task<ActionResult<PagedResult<ReviewDto>?>> GetReviews(int pageSize = 10, int page = 1)
     {
-        var result = await _serviceManager.ReviewService.GetReviews();
+        var result = await _serviceManager.ReviewService.GetReviews(pageSize, page);
         return Ok(result);
     }
 
     // GET: api/reviews/5
     // Get all reviews for a specific movie
     [HttpGet("{movieId}")]
-    public async Task<ActionResult<IEnumerable<ReviewDto>>> GetReviewsForMovie(int movieId)
+    public async Task<ActionResult<IEnumerable<ReviewDto>?>> GetReviewsForMovie(int movieId, int pageSize = 10, int page = 1)
     {
-        var result = await _serviceManager.ReviewService.GetReviewsForMovie(movieId);
+        var result = await _serviceManager.ReviewService.GetReviewsForMovie(movieId, pageSize, page);
         if (result is null)
             return NotFound($"Reviews for movie with id {movieId} do not exist.");
         return Ok(result);

@@ -2,6 +2,7 @@
 using Movie.Core.DomainContracts;
 using Movie.Core.DTO;
 using Movie.Core.Model;
+using Movie.Core.Pagination;
 using Movie.Data.Context;
 
 namespace Movie.Data.Repositories;
@@ -14,29 +15,45 @@ public class ActorRepository : IActorRepository
         _context = context;
     }
 
-    public async Task<IEnumerable<Actor>> GetActors(string? name, int? birthYear)
+    public async Task<PagedResult<Actor>> GetActors(string? name, int? birthYear, 
+        int pageSize, int page)
     {
-        var actorsQuery = _context.Actors.AsQueryable();
+        var actorsQuery = _context.Actors
+            .AsQueryable();
 
         if (name is not null)
         {
-            actorsQuery = actorsQuery.Where(a => a.Name.Contains(name));
+            actorsQuery = actorsQuery
+                .Where(a => a.Name.Contains(name));
         }
         if (birthYear.HasValue)
         {
-            actorsQuery = actorsQuery.Where(a => a.BirthYear == birthYear.Value);
+            actorsQuery = actorsQuery
+                .Where(a => a.BirthYear == birthYear.Value);
         }
 
-        var actors = await actorsQuery.ToListAsync();
+        int totalCount = await actorsQuery.CountAsync();
 
-        //List<ActorDto> actors = await actorsQuery.Select(a => new ActorDto
-        //{
-        //    Id = a.Id,
-        //    Name = a.Name,
-        //    BirthYear = a.BirthYear
-        //}).ToListAsync();
+        var actors = await actorsQuery
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
 
-        return actors;
+        var meta = new MetaData
+        {
+            CurrentPage = page,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = (int)Math.Ceiling((double)totalCount / pageSize)
+        };
+
+        var pagedResult = new PagedResult<Actor>
+        {
+            Meta = meta,
+            Data = actors
+        };
+
+        return pagedResult;
     }
 
     public async Task<Actor?> GetActor(int actorId, bool? withMovies)

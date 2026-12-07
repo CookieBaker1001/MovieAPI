@@ -1,4 +1,4 @@
-﻿using Movie.Contracts;
+﻿using Movie.Service.Contracts;
 using Movie.Core.DomainContracts;
 
 namespace Movie.Services;

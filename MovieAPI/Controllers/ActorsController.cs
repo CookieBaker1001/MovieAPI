@@ -2,7 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Movie.Core.DTO;
 using Movie.Core.DomainContracts;
-using Movie.Contracts;
+using Movie.Service.Contracts;
+using Movie.Core.Pagination;
 
 namespace MovieAPI.Controllers;
 
@@ -19,9 +20,10 @@ public class ActorsController : ControllerBase
     // GET: api/actors
     // Get all actors
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ActorDto>>> GetActors([FromQuery] string? name, int? birthYear)
+    public async Task<ActionResult<PagedResult<ActorDto>>> GetActors(
+        [FromQuery] string? name, int? birthYear, int pageSize = 10, int page = 1)
     {
-        var result = await _serviceManager.ActorService.GetActors(name, birthYear);
+        var result = await _serviceManager.ActorService.GetActors(name, birthYear, pageSize, page);
         return Ok(result);
     }
 

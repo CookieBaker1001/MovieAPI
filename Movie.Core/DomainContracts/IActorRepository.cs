@@ -1,11 +1,12 @@
 ﻿using Movie.Core.DTO;
 using Movie.Core.Model;
+using Movie.Core.Pagination;
 
 namespace Movie.Core.DomainContracts;
 
 public interface IActorRepository
 {
-    Task<IEnumerable<Actor>> GetActors(string? name, int? birthYear);
+    Task<PagedResult<Actor>> GetActors(string? name, int? birthYear, int pageSize, int page);
     Task<Actor?> GetActor(int actorId, bool? withMovies);
     Task<bool> AnyAsync(int actorId);
     Task<bool> AddActorToMovie(int movieId, int actorId);

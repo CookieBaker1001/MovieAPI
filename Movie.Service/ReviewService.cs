@@ -1,6 +1,7 @@
-﻿using Movie.Contracts;
+﻿using Movie.Service.Contracts;
 using Movie.Core.DomainContracts;
 using Movie.Core.DTO;
+using Movie.Core.Pagination;
 
 namespace Movie.Services;
 
@@ -12,44 +13,57 @@ internal class ReviewService : IReviewService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<IEnumerable<ReviewDto>> GetReviews()
+    public async Task<PagedResult<ReviewDto>?> GetReviews(int pageSize, int page)
     {
-        var reviews = await _unitOfWork.Reviews.GetReviews();
-
-        var reviewsDto = reviews.Select(r => new ReviewDto
-        {
-            Id = r.Id,
-            ReviewerName = r.ReviewerName,
-            Comment = r.Comment,
-            Rating = r.Rating,
-            MovieId = r.MovieId
-        });
-
-        return reviewsDto;
-    }
-
-    public async Task<IEnumerable<ReviewDto?>> GetReviewsForMovie(int movieId)
-    {
-        var reviews = await _unitOfWork.Reviews.GetReviewsForMovie(movieId);
-
-        if (reviews is null)
+        var pagedData = await _unitOfWork.Reviews.GetReviews(Math.Clamp(pageSize, 1, 100), page);
+        if (pagedData is null || pagedData.Data is null)
             return null;
 
-        var reviewsDto = reviews.Select(r => new ReviewDto
+        var pagedResult = new PagedResult<ReviewDto>
         {
-            Id = r.Id,
-            ReviewerName = r.ReviewerName,
-            Comment = r.Comment,
-            Rating = r.Rating,
-            MovieId = r.MovieId
-        });
+            Meta = pagedData.Meta,
+            Data = pagedData.Data.Select(r => new ReviewDto
+            {
+                Id = r.Id,
+                ReviewerName = r.ReviewerName,
+                Comment = r.Comment,
+                Rating = r.Rating,
+                MovieId = r.MovieId
+            })           
+        };
 
-        return reviewsDto;
+        return pagedResult;
+    }
+
+    public async Task<PagedResult<ReviewDto>?> GetReviewsForMovie(int movieId, int pageSize, int page)
+    {
+        var pagedData = await _unitOfWork.Reviews.GetReviewsForMovie(movieId, Math.Clamp(pageSize, 1, 100), page);
+
+        if (pagedData is null)
+            return null;
+
+        var pagedResult = new PagedResult<ReviewDto>
+        {
+            Meta = pagedData.Meta,
+            Data = pagedData.Data.Select(r => new ReviewDto
+            {
+                Id = r.Id,
+                ReviewerName = r.ReviewerName,
+                Comment = r.Comment,
+                Rating = r.Rating,
+                MovieId = r.MovieId
+            })
+        };
+
+        return pagedResult;
     }
 
     public async Task<ReviewDto?> PostReview(int movieId, ReviewCreateDto incomingReview)
     {
         var review = await _unitOfWork.Reviews.PostReview(movieId, incomingReview);
+        
+        if (review is null)
+            return null;
 
         var reviewDto = new ReviewDto
         {

@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Movie.Contracts;
+using Movie.Service.Contracts;
 using Movie.Core.DomainContracts;
-using Movie.Core.DTO;
 using Movie.Data.Context;
 using Movie.Data.Repositories;
 using Movie.Services;
@@ -32,12 +31,17 @@ public class Program
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
         builder.Services.AddOpenApi();
 
+        builder.Services.AddSwaggerGen();
+
         var app = builder.Build();
 
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
         {
-            app.MapOpenApi();
+            //app.MapOpenApi();
+
+            app.UseSwagger();
+            app.UseSwaggerUI();
         }
 
         app.UseHttpsRedirection();

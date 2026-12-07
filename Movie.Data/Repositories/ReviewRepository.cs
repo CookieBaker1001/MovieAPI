@@ -14,20 +14,22 @@ public class ReviewRepository : IReviewRepository
         _context = context;
     }
 
-    public async Task<IEnumerable<ReviewDto>> GetReviews()
+    public async Task<IEnumerable<Review>> GetReviews()
     {
-        var reviews = await _context.Reviews.Select(r => new ReviewDto
-        {
-            Id = r.Id,
-            ReviewerName = r.ReviewerName,
-            Comment = r.Comment,
-            Rating = r.Rating,
-            MovieId = r.MovieId
-        }).ToListAsync();
+        var reviews = await _context.Reviews.ToListAsync();
         return reviews;
+        //var reviews = await _context.Reviews.Select(r => new ReviewDto
+        //{
+        //    Id = r.Id,
+        //    ReviewerName = r.ReviewerName,
+        //    Comment = r.Comment,
+        //    Rating = r.Rating,
+        //    MovieId = r.MovieId
+        //}).ToListAsync();
+        //return reviews;
     }
 
-    public async Task<IEnumerable<ReviewDto?>> GetReviewsForMovie(int movieId)
+    public async Task<IEnumerable<Review?>> GetReviewsForMovie(int movieId)
     {
         var reviews = await _context.Reviews
             .Where(r => r.MovieId == movieId)
@@ -36,23 +38,25 @@ public class ReviewRepository : IReviewRepository
         if (reviews is null)
             return null;
 
-        List<ReviewDto> reviewsToReturn = new List<ReviewDto>();
-        foreach (var review in reviews)
-        {
-            reviewsToReturn.Add(new ReviewDto
-            {
-                Id = review.Id,
-                ReviewerName = review.ReviewerName,
-                Comment = review.Comment,
-                Rating = review.Rating,
-                MovieId = review.MovieId
-            });
-        }
+        return reviews;
 
-        return reviewsToReturn;
+        //List<ReviewDto> reviewsToReturn = new List<ReviewDto>();
+        //foreach (var review in reviews)
+        //{
+        //    reviewsToReturn.Add(new ReviewDto
+        //    {
+        //        Id = review.Id,
+        //        ReviewerName = review.ReviewerName,
+        //        Comment = review.Comment,
+        //        Rating = review.Rating,
+        //        MovieId = review.MovieId
+        //    });
+        //}
+
+        //return reviewsToReturn;
     }
 
-    public async Task<ReviewCreateDto?> PostReview(int movieId, ReviewCreateDto incomingReview)
+    public async Task<Review?> PostReview(int movieId, ReviewCreateDto incomingReview)
     {
         var movie = await _context.Movies.FindAsync(movieId);
 
@@ -70,7 +74,7 @@ public class ReviewRepository : IReviewRepository
         _context.Reviews.Add(reviewToCreate);
         await _context.SaveChangesAsync();
 
-        return incomingReview;
+        return reviewToCreate;
     }
 
     public async Task<bool> PutReview(int? reviewId, ReviewUpdateDto reviewDto)

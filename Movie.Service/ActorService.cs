@@ -1,0 +1,78 @@
+﻿using Movie.Contracts;
+using Movie.Core.DomainContracts;
+using Movie.Core.DTO;
+
+namespace Movie.Services;
+
+internal class ActorService : IActorService
+{
+    private readonly IUnitOfWork _unitOfWork;
+
+    public ActorService(IUnitOfWork unitOfWork)
+    {
+        _unitOfWork = unitOfWork;
+    }
+
+    public async Task<IEnumerable<ActorDto>> GetActors(string? name, int? birthYear)
+    {
+        var actors = await _unitOfWork.Actors.GetActors(name, birthYear);
+
+        var actorsDto = actors.Select(a => new ActorDto
+        {
+            Id = a.Id,
+            Name = a.Name,
+            BirthYear = a.BirthYear
+        });
+
+        return actorsDto;
+    }
+
+    public async Task<ActorDto?> GetActor(int actorId, bool? withMovies)
+    {
+        var actor = await _unitOfWork.Actors.GetActor(actorId, withMovies);
+        
+        if (actor is null)
+            return null;
+
+        var actorDto = new ActorDto
+        {
+            Id = actor.Id,
+            Name = actor.Name,
+            BirthYear = actor.BirthYear
+        };
+
+        return actorDto;
+    }
+
+    public async Task<bool> AddActorToMovie(int movieId, int actorId)
+    {
+        var result = await _unitOfWork.Actors.AddActorToMovie(movieId, actorId);
+        return result;
+    }
+
+    public async Task<ActorDto> PostActor(ActorCreateDto actorDto)
+    {
+        var actor = await _unitOfWork.Actors.PostActor(actorDto);
+
+        var actorToReturn = new ActorDto
+        {
+            Id = actor.Id,
+            Name = actor.Name,
+            BirthYear = actor.BirthYear
+        };
+
+        return actorToReturn;
+    }
+
+    public async Task<bool> PutActor(int? actorId, ActorUpdateDto actorDto)
+    {
+        var result = await _unitOfWork.Actors.PutActor(actorId, actorDto);
+        return result;
+    }
+
+    public async Task<bool> DeleteActor(int? actorId)
+    {
+        var result = await _unitOfWork.Actors.DeleteActor(actorId);
+        return result;
+    }
+}

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Movie.Core.DTO;
 using Movie.Core.DomainContracts;
+using Movie.Contracts;
 
 namespace MovieAPI.Controllers;
 
@@ -9,10 +10,10 @@ namespace MovieAPI.Controllers;
 [ApiController]
 public class ActorsController : ControllerBase
 {
-    private readonly IUnitOfWork _unitOfWork;
-    public ActorsController(IUnitOfWork unitOfWork)
+    private readonly IServiceManager _serviceManager;
+    public ActorsController(IServiceManager serviceManager)
     {
-        _unitOfWork = unitOfWork;
+        _serviceManager = serviceManager;
     }
 
     // GET: api/actors
@@ -20,7 +21,7 @@ public class ActorsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ActorDto>>> GetActors([FromQuery] string? name, int? birthYear)
     {
-        var result = await _unitOfWork.Actors.GetActors(name, birthYear);
+        var result = await _serviceManager.ActorService.GetActors(name, birthYear);
         return Ok(result);
     }
 
@@ -29,7 +30,7 @@ public class ActorsController : ControllerBase
     [HttpGet("{actorId}")]
     public async Task<ActionResult<IActorDto>> GetActor(int actorId, [FromQuery] bool? withMovies)
     {
-        var result = await _unitOfWork.Actors.GetActor(actorId, withMovies);
+        var result = await _serviceManager.ActorService.GetActor(actorId, withMovies);
         if (result is null)
             return NotFound($"Actor with id {actorId} does not exist.");
         return Ok(result);
@@ -40,7 +41,7 @@ public class ActorsController : ControllerBase
     [HttpPost("{movieId}/actors/{actorId}")]
     public async Task<ActionResult> AddActorToMovie(int movieId, int actorId)
     {
-        var result = await _unitOfWork.Actors.AddActorToMovie(movieId, actorId);
+        var result = await _serviceManager.ActorService.AddActorToMovie(movieId, actorId);
         if (!result)
             return NotFound($"Movie with id {movieId} or actor with id {actorId} does not exist.");
         return Ok();
@@ -51,7 +52,7 @@ public class ActorsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ActorDto>> PostActor(ActorCreateDto actorDto)
     {
-        var result = await _unitOfWork.Actors.PostActor(actorDto);
+        var result = await _serviceManager.ActorService.PostActor(actorDto);
         return CreatedAtAction("PostActor", new { id = result.Id }, actorDto);
     }
 
@@ -60,7 +61,7 @@ public class ActorsController : ControllerBase
     [HttpPut("{actorId}")]
     public async Task<IActionResult> PutActor(int? actorId, ActorUpdateDto actorDto)
     {
-        var result = await _unitOfWork.Actors.PutActor(actorId, actorDto);
+        var result = await _serviceManager.ActorService.PutActor(actorId, actorDto);
         if (!result)
             return NotFound($"Actor with id {actorId} does not exist or the provided actor id does not match the id in the request body.");
         return NoContent();
@@ -71,7 +72,7 @@ public class ActorsController : ControllerBase
     [HttpDelete("{actorId}")]
     public async Task<IActionResult> DeleteActor(int? actorId)
     {
-        var result = await _unitOfWork.Actors.DeleteActor(actorId);
+        var result = await _serviceManager.ActorService.DeleteActor(actorId);
         if (!result)
             return NotFound($"Actor with id {actorId} does not exist.");
         return NoContent();

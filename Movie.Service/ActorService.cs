@@ -1,6 +1,7 @@
-﻿using Movie.Contracts;
+﻿using Movie.Service.Contracts;
 using Movie.Core.DomainContracts;
 using Movie.Core.DTO;
+using Movie.Core.Pagination;
 
 namespace Movie.Services;
 
@@ -13,18 +14,23 @@ internal class ActorService : IActorService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<IEnumerable<ActorDto>> GetActors(string? name, int? birthYear)
+    public async Task<PagedResult<ActorDto>> GetActors(string? name, int? birthYear, 
+        int pageSize, int page)
     {
-        var actors = await _unitOfWork.Actors.GetActors(name, birthYear);
+        var actors = await _unitOfWork.Actors.GetActors(name, birthYear, Math.Clamp(pageSize, 1, 100), page);
 
-        var actorsDto = actors.Select(a => new ActorDto
+        var pagedResult = new PagedResult<ActorDto>
         {
-            Id = a.Id,
-            Name = a.Name,
-            BirthYear = a.BirthYear
-        });
+            Meta = actors.Meta,
+            Data = actors.Data.Select(a => new ActorDto
+            {
+                Id = a.Id,
+                Name = a.Name,
+                BirthYear = a.BirthYear
+            }).ToList()
+        };
 
-        return actorsDto;
+        return pagedResult;
     }
 
     public async Task<ActorDto?> GetActor(int actorId, bool? withMovies)

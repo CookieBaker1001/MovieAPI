@@ -2,6 +2,7 @@
 using Movie.Core.DomainContracts;
 using Movie.Core.DTO;
 using Movie.Core.Model;
+using Movie.Core.Pagination;
 using Movie.Data.Context;
 
 namespace Movie.Data.Repositories;
@@ -15,7 +16,8 @@ public class MovieRepository : IMovieRepository
     }
 
     // GET: api/movies
-    public async Task<IEnumerable<VideoMovie>> GetMovies(string? genre, int? year, string? actor)
+    public async Task<PagedResult<VideoMovie>> GetMovies(
+        string? genre, int? year, string? actor, int pageSize, int page)
     {
         var moviesQuery = _context.Movies.AsQueryable();
 
@@ -35,24 +37,35 @@ public class MovieRepository : IMovieRepository
                 .Where(m => m.Actors.Any(a => a.Name.Contains(actor)));
         }
 
-        var movies = await moviesQuery.ToListAsync();
-        return movies;
+        int totalCount = await moviesQuery.CountAsync();
 
-        //var movies = await moviesQuery.Select(m => new MovieDto
-        //{
-        //    Id = m.Id,
-        //    Title = m.Title,
-        //    Year = m.Year,
-        //    Duration = m.Duration,
-        //}).ToListAsync();
+        var movies = await moviesQuery
+            .OrderBy(m => m.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
 
+        var meta = new MetaData
+        {
+            CurrentPage = page,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = (int)Math.Ceiling((double)totalCount / pageSize)
+        };
+
+        var pagedResult = new PagedResult<VideoMovie>
+        {
+            Meta = meta,
+            Data = movies
+        };
+
+        return pagedResult;
         //return movies;
     }
 
     // GET: api/movies/5
     public async Task<VideoMovie?> GetMovie(int movieId, bool? withActors)
     {
-        //var movieQuery = await _context.Movies.FindAsync(movieId);
         var movieQuery = _context.Movies.AsQueryable()
             .Where(m => m.Id == movieId);
 

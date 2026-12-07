@@ -1,10 +1,11 @@
 ﻿using Movie.Core.DTO;
+using Movie.Core.Pagination;
 
-namespace Movie.Contracts;
+namespace Movie.Service.Contracts;
 
 public interface IMovieService
 {
-    Task<IEnumerable<MovieDto>> GetMovies(string? genre, int? year, string? actor);
+    Task<PagedResult<MovieDto>> GetMovies(string? genre, int? year, string? actor, int pageSize, int page);
     Task<MovieDto?> GetMovie(int movieId, bool? withActors);
     Task<MovieSummaryDto?> GetMovieDetails(int movieId);
     Task<MovieDto> PostMovie(MovieCreateDto incommingMovie);

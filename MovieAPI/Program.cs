@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Movie.Contracts;
+using Movie.Service.Contracts;
 using Movie.Core.DomainContracts;
-using Movie.Core.DTO;
 using Movie.Data.Context;
 using Movie.Data.Repositories;
 using Movie.Services;

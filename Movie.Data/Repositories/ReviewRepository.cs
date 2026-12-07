@@ -3,6 +3,7 @@ using Movie.Core.DTO;
 using Movie.Core.DomainContracts;
 using Movie.Core.Model;
 using Movie.Data.Context;
+using Movie.Core.Pagination;
 
 namespace Movie.Data.Repositories;
 
@@ -14,46 +15,64 @@ public class ReviewRepository : IReviewRepository
         _context = context;
     }
 
-    public async Task<IEnumerable<Review>> GetReviews()
+    public async Task<PagedResult<Review>?> GetReviews(int pageSize, int page)
     {
-        var reviews = await _context.Reviews.ToListAsync();
-        return reviews;
-        //var reviews = await _context.Reviews.Select(r => new ReviewDto
-        //{
-        //    Id = r.Id,
-        //    ReviewerName = r.ReviewerName,
-        //    Comment = r.Comment,
-        //    Rating = r.Rating,
-        //    MovieId = r.MovieId
-        //}).ToListAsync();
-        //return reviews;
-    }
+        var reviewQuery = _context.Reviews.AsQueryable();
 
-    public async Task<IEnumerable<Review?>> GetReviewsForMovie(int movieId)
-    {
-        var reviews = await _context.Reviews
-            .Where(r => r.MovieId == movieId)
+        var totalCount = await reviewQuery.CountAsync();
+
+        var reviews = await reviewQuery
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync();
 
         if (reviews is null)
             return null;
 
-        return reviews;
+        var pagedResult = new PagedResult<Review>
+        {
+            Data = reviews,
+            Meta = new MetaData
+            {
+                CurrentPage = page,
+                PageSize = pageSize,
+                TotalCount = totalCount,
+                TotalPages = (int) Math.Ceiling((double) totalCount / pageSize)
+            }
+        };
 
-        //List<ReviewDto> reviewsToReturn = new List<ReviewDto>();
-        //foreach (var review in reviews)
-        //{
-        //    reviewsToReturn.Add(new ReviewDto
-        //    {
-        //        Id = review.Id,
-        //        ReviewerName = review.ReviewerName,
-        //        Comment = review.Comment,
-        //        Rating = review.Rating,
-        //        MovieId = review.MovieId
-        //    });
-        //}
+        return pagedResult;
+    }
 
-        //return reviewsToReturn;
+    public async Task<PagedResult<Review>?> GetReviewsForMovie(int movieId, int pageSize, int page)
+    {
+        var reviewQuery = _context.Reviews
+            .Where(r => r.MovieId == movieId)
+            .AsQueryable();
+
+        int totalCount = await reviewQuery.CountAsync();
+
+        var reviews = await reviewQuery
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        if (reviews is null)
+            return null;
+
+        var pagedResult = new PagedResult<Review>
+        {
+            Data = reviews,
+            Meta = new MetaData
+            {
+                CurrentPage = page,
+                PageSize = pageSize,
+                TotalCount = totalCount,
+                TotalPages = (int)Math.Ceiling((double)totalCount / pageSize)
+            }
+        };
+
+        return pagedResult;
     }
 
     public async Task<Review?> PostReview(int movieId, ReviewCreateDto incomingReview)

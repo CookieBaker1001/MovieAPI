@@ -4,6 +4,7 @@ using Movie.Core.DomainContracts;
 using Movie.Data.Context;
 using Movie.Data.Repositories;
 using Movie.Services;
+using Movie.Data.Seeder;
 
 namespace MovieAPI;
 
@@ -35,6 +36,12 @@ public class Program
 
         var app = builder.Build();
 
+        using (var scope = app.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<MovieAPIContext>();
+            DbSeeder.Initialize(context);
+        }
+
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
         {
@@ -47,7 +54,6 @@ public class Program
         app.UseHttpsRedirection();
 
         app.UseAuthorization();
-
 
         app.MapControllers();
 

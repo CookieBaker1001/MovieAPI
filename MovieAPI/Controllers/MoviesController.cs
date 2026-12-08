@@ -32,7 +32,7 @@ public class MoviesController : ControllerBase
     // GET: api/movies/5
     // Get a specific movie by id
     [HttpGet("{movieId}")]
-    public async Task<ActionResult<IMovieDto>> GetMovie(int movieId, [FromQuery] bool? withActors)
+    public async Task<ActionResult<MovieDto>> GetMovie(int movieId, [FromQuery] bool? withActors)
     {
         var result = await _serviceManager.MovieService.GetMovie(movieId, withActors);
         //var result = await _unitOfWork.Movies.GetMovie(movieId, withActors);
@@ -59,6 +59,8 @@ public class MoviesController : ControllerBase
     public async Task<ActionResult<MovieCreateDto>> PostMovie(MovieCreateDto incommingMovie)
     {
         var result = await _serviceManager.MovieService.PostMovie(incommingMovie);
+        if (result is null)
+            return BadRequest("Failed to create movie.");
         return CreatedAtAction("PostMovie", new { id = result.Id }, result);
     }
 
@@ -68,6 +70,8 @@ public class MoviesController : ControllerBase
     public async Task<ActionResult<MovieDetailsCreateDto>> PostMovieDetails(int movieId, MovieDetailsCreateDto details)
     {
         var result = await _serviceManager.MovieService.PostMovieDetails(movieId, details);
+        if (result is null)
+            return BadRequest("Failed to create movie details.");
         return CreatedAtAction("PostMovieDetails", result);
     }
 

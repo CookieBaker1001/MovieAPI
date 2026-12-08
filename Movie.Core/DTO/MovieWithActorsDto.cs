@@ -1,6 +1,6 @@
 ﻿namespace Movie.Core.DTO;
 
-public class MovieWithActorsDto : IMovieDto
+public class MovieWithActorsDto
 {
     public int Id { get; set; }
     public string Title { get; set; } = string.Empty;

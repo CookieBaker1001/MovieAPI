@@ -7,9 +7,7 @@ public class MovieAPIContext : DbContext
 {
 
     public MovieAPIContext(DbContextOptions<MovieAPIContext> options) 
-        : base(options)
-    {
-    }
+        : base(options) {}
 
     public DbSet<VideoMovie> Movies { get; set; } = default!;
     public DbSet<MovieDetails> MovieDetails { get; set; } = default!;
@@ -37,6 +35,10 @@ public class MovieAPIContext : DbContext
         modelBuilder.Entity<VideoMovie>()
             .HasMany(m => m.Actors)
             .WithMany(a => a.Movies);
+        modelBuilder.Entity<VideoMovie>()
+            .HasOne(m => m.Genre)
+            .WithMany(g => g.Movies)
+            .IsRequired();
 
         modelBuilder.Entity<MovieDetails>()
             .ToTable("MovieDetails")
@@ -48,9 +50,6 @@ public class MovieAPIContext : DbContext
         modelBuilder.Entity<Genre>()
             .Property(g => g.GenreName)
             .IsRequired();
-        modelBuilder.Entity<Genre>()
-            .HasMany(g => g.MovieDetails)
-            .WithMany(md => md.Genres);
 
         modelBuilder.Entity<Actor>()
             .ToTable("Actors")
@@ -64,6 +63,9 @@ public class MovieAPIContext : DbContext
             .HasKey(r => r.Id);
         modelBuilder.Entity<Review>()
             .Property(r => r.ReviewerName)
+            .IsRequired();
+        modelBuilder.Entity<Review>()
+            .Property(r => r.MovieId)
             .IsRequired();
 
         base.OnModelCreating(modelBuilder);

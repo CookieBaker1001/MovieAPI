@@ -60,10 +60,16 @@ internal class ReviewService : IReviewService
 
     public async Task<ReviewDto?> PostReview(int movieId, ReviewCreateDto incomingReview)
     {
+        var movie = await _unitOfWork.Movies.AnyAsync(movieId);
+        if (!movie)
+            return null;
+
         var review = await _unitOfWork.Reviews.PostReview(movieId, incomingReview);
         
         if (review is null)
             return null;
+
+        await _unitOfWork.CompleteAsync();
 
         var reviewDto = new ReviewDto
         {
@@ -79,12 +85,14 @@ internal class ReviewService : IReviewService
     public async Task<bool> PutReview(int? reviewId, ReviewUpdateDto reviewDto)
     {
         var result = await _unitOfWork.Reviews.PutReview(reviewId, reviewDto);
+        if (result) await _unitOfWork.CompleteAsync();
         return result;
     }
 
     public async Task<bool> DeleteReview(int? reviewId)
     {
         var result = await _unitOfWork.Reviews.DeleteReview(reviewId);
+        if (result) await _unitOfWork.CompleteAsync();
         return result;
     }
 }

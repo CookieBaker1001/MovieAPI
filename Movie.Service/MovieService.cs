@@ -19,7 +19,7 @@ internal class MovieService : IMovieService
     {
         var pageResult = await _unitOfWork.Movies.GetMovies(genre, year, actor, Math.Clamp(pageSize, 1, 100), page);
 
-        return new PagedResult<MovieDto>
+        var pagedResultToReturn = new PagedResult<MovieDto>
         {
             Meta = pageResult.Meta,
             Data = pageResult.Data.Select(m => new MovieDto
@@ -28,8 +28,10 @@ internal class MovieService : IMovieService
                 Title = m.Title,
                 Year = m.Year,
                 Duration = m.Duration
-            }).ToList()
+            }).ToList() ?? new List<MovieDto>()
         };
+
+        return pagedResultToReturn;
 
         //var movieDtos = movies.Select(m => new MovieDto
         //{
@@ -56,6 +58,16 @@ internal class MovieService : IMovieService
             Duration = movie.Duration
         };
 
+        if (withActors is true)
+        {
+            movieDto.Actors = movie.Actors?.Select(a => new ActorDto
+            {
+                Id = a.Id,
+                Name = a.Name,
+                BirthYear = a.BirthYear
+            }).ToList() ?? new List<ActorDto>();
+        }
+
         return movieDto;
     }
 
@@ -70,11 +82,10 @@ internal class MovieService : IMovieService
             Title = movieWithDetails.Title,
             Year = movieWithDetails.Year,
             Duration = movieWithDetails.Duration,
-            Genres = movieWithDetails.Details?.Genres.Select(g => new GenreDto
-            {
-                Id = g.Id,
-                GenreName = g.GenreName
-            }).ToList() ?? new List<GenreDto>(),
+            Genre = movieWithDetails.Genre.GenreName,
+            Synopsis = movieWithDetails.Details?.Synopsis,
+            Language = movieWithDetails.Details?.Language,
+            Budget = movieWithDetails.Details?.Budget,
             Actors = movieWithDetails.Actors.Select(a => new ActorDto
             {
                 Id = a.Id,
@@ -92,9 +103,14 @@ internal class MovieService : IMovieService
         return movieDetailDto;
     }
 
-    public async Task<MovieDto> PostMovie(MovieCreateDto incommingMovie)
+    public async Task<MovieDto?> PostMovie(MovieCreateDto incommingMovie)
     {
         var movie = await _unitOfWork.Movies.PostMovie(incommingMovie);
+
+        if (movie is null)
+            return null;
+
+        await _unitOfWork.CompleteAsync();
 
         var movieDto = new MovieDto
         {
@@ -109,21 +125,18 @@ internal class MovieService : IMovieService
 
     public async Task<MovieDetailsCreateDto?> PostMovieDetails(int movieId, MovieDetailsCreateDto details)
     {
-        var detailsToReturn = await _unitOfWork.Movies.PostMovieDetails(movieId, details);
+        var movieDetails = await _unitOfWork.Movies.PostMovieDetails(movieId, details);
 
-        if (detailsToReturn is null)
+        if (movieDetails is null)
             return null;
+
+        await _unitOfWork.CompleteAsync();
 
         var movieDetailsCreateDto = new MovieDetailsCreateDto
         {
-            Genres = detailsToReturn?.Genres.Select(g => new GenreDto
-            {
-                Id = g.Id,
-                GenreName = g.GenreName
-            }).ToList() ?? new List<GenreDto>(),
-            Synopsis = detailsToReturn.Synopsis,
-            Language = detailsToReturn.Language,
-            Budget = detailsToReturn.Budget
+            Synopsis = movieDetails.Synopsis,
+            Language = movieDetails.Language,
+            Budget = movieDetails.Budget
         };
 
         return movieDetailsCreateDto;
@@ -132,12 +145,14 @@ internal class MovieService : IMovieService
     public async Task<bool> PutMovie(int? movieId, MovieUpdateDto movieDto)
     {
         var result = await _unitOfWork.Movies.PutMovie(movieId, movieDto);
+        if (result) await _unitOfWork.CompleteAsync();
         return result;
     }
 
     public async Task<bool> DeleteMovie(int? movieId)
     {
         var result = await _unitOfWork.Movies.DeleteMovie(movieId);
+        if (result) await _unitOfWork.CompleteAsync();
         return result;
     }
 }

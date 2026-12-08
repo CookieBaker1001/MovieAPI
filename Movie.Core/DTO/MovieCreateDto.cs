@@ -9,6 +9,7 @@ public class MovieCreateDto
     public int Year { get; set; }
     [Range(0, int.MaxValue)]
     public int Duration { get; set; }
+    public int GenreId { get; set; }
     //[MinLength(1), MaxLength(100)]
     //public string Genre { get; set; } = string.Empty;
     //[MaxLength(200)]

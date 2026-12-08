@@ -24,7 +24,7 @@ public class MovieRepository : IMovieRepository
         if (genre is not null)
         {
             moviesQuery = moviesQuery
-                .Where(m => (m.Details != null && m.Details.Genres.Contains(new Genre { GenreName = genre })));
+                .Where(m => (m.Details != null && m.Genre.GenreName == genre));
         }
         if (year is not null)
         {
@@ -119,6 +119,7 @@ public class MovieRepository : IMovieRepository
     {
         var movie = await _context.Movies
             .Where(m => m.Id == movieId)
+            .Include(m => m.Genre)
             .Include(m => m.Details)
             .Include(m => m.Actors)
             .Include(m => m.Reviews)
@@ -159,16 +160,22 @@ public class MovieRepository : IMovieRepository
     }
 
     // POST: api/movies
-    public async Task<VideoMovie> PostMovie(MovieCreateDto incommingMovie)
+    public async Task<VideoMovie?> PostMovie(MovieCreateDto incommingMovie)
     {
         var movieToCreate = new VideoMovie
         {
             Title = incommingMovie.Title,
             Year = incommingMovie.Year,
             Duration = incommingMovie.Duration,
+            GenreId = incommingMovie.GenreId
         };
+
+        int id = await _context.Genres.FindAsync(incommingMovie.GenreId) is null ? -1 : incommingMovie.GenreId;
+        if (id == -1)
+            return null;
+    
         _context.Movies.Add(movieToCreate);
-        await _context.SaveChangesAsync();
+        //await _context.SaveChangesAsync();
 
         return movieToCreate;
 
@@ -195,11 +202,6 @@ public class MovieRepository : IMovieRepository
 
         MovieDetails md = new MovieDetails()
         {
-            Genres = details.Genres.Select(g => new Genre()
-            {
-                Id = g.Id,
-                GenreName = g.GenreName
-            }).ToList(),
             Synopsis = details.Synopsis,
             Language = details.Language,
             Budget = details.Budget,
@@ -208,7 +210,7 @@ public class MovieRepository : IMovieRepository
 
         movie.Details = md;
         _context.Movies.Update(movie);
-        await _context.SaveChangesAsync();
+        //await _context.SaveChangesAsync();
         return md;
     }
 
@@ -235,21 +237,21 @@ public class MovieRepository : IMovieRepository
 
         _context.Entry(movie).State = EntityState.Modified;
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!await AnyAsync(movieId.Value))
-            {
-                return false;
-            }
-            else
-            {
-                throw;
-            }
-        }
+        //try
+        //{
+        //    await _context.SaveChangesAsync();
+        //}
+        //catch (DbUpdateConcurrencyException)
+        //{
+        //    if (!await AnyAsync(movieId.Value))
+        //    {
+        //        return false;
+        //    }
+        //    else
+        //    {
+        //        throw;
+        //    }
+        //}
 
         return true;
     }
@@ -262,7 +264,7 @@ public class MovieRepository : IMovieRepository
             return false;
 
         _context.Movies.Remove(movie);
-        await _context.SaveChangesAsync();
+        //await _context.SaveChangesAsync();
 
         return true;
     }

@@ -30,7 +30,7 @@ public class ActorsController : ControllerBase
     // GET: api/actors/5
     // Get a specific actor by id
     [HttpGet("{actorId}")]
-    public async Task<ActionResult<IActorDto>> GetActor(int actorId, [FromQuery] bool? withMovies)
+    public async Task<ActionResult<ActorDto>> GetActor(int actorId, [FromQuery] bool? withMovies)
     {
         var result = await _serviceManager.ActorService.GetActor(actorId, withMovies);
         if (result is null)

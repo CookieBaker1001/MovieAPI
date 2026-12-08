@@ -42,7 +42,11 @@ public class ReviewsController : ControllerBase
     [HttpPost("{movieId}")]
     public async Task<ActionResult<ReviewCreateDto>> PostReview(int movieId, ReviewCreateDto incomingReview)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
         var result = await _serviceManager.ReviewService.PostReview(movieId, incomingReview);
+        if (result is null)
+            return BadRequest("Review could not be created.");
         return CreatedAtAction("PostReview", incomingReview);
     }
 

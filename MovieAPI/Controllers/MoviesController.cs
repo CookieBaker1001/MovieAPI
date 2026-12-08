@@ -25,7 +25,6 @@ public class MoviesController : ControllerBase
         int pageSize = 10, int page = 1)
     {
         var result = await _serviceManager.MovieService.GetMovies(genre, year, actor, pageSize, page);
-        //var result = await _unitOfWork.Movies.GetMovies(genre, year, actor);
         return Ok(result);
     }
 
@@ -37,7 +36,7 @@ public class MoviesController : ControllerBase
         var result = await _serviceManager.MovieService.GetMovie(movieId, withActors);
         //var result = await _unitOfWork.Movies.GetMovie(movieId, withActors);
         if (result is null)
-            return NotFound($"Movie with id {movieId} does not exist.");
+            return NotFound("Could not find the specified movie.");
         return Ok(result);
     }
 
@@ -49,7 +48,7 @@ public class MoviesController : ControllerBase
         //var result = await _unitOfWork.Movies.GetMovieDetails(movieId);
         var result = await _serviceManager.MovieService.GetMovieDetails(movieId);
         if (result is null)
-            return NotFound($"Details for movie with id {movieId} do not exist.");
+            return NotFound("Could not find details for the specified movie.");
         return Ok(result);
     }
 
@@ -58,6 +57,8 @@ public class MoviesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<MovieCreateDto>> PostMovie(MovieCreateDto incommingMovie)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
         var result = await _serviceManager.MovieService.PostMovie(incommingMovie);
         if (result is null)
             return BadRequest("Failed to create movie.");
@@ -69,6 +70,8 @@ public class MoviesController : ControllerBase
     [HttpPost("{movieId}")]
     public async Task<ActionResult<MovieDetailsCreateDto>> PostMovieDetails(int movieId, MovieDetailsCreateDto details)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
         var result = await _serviceManager.MovieService.PostMovieDetails(movieId, details);
         if (result is null)
             return BadRequest("Failed to create movie details.");
@@ -80,9 +83,11 @@ public class MoviesController : ControllerBase
     [HttpPut("{movieId}")]
     public async Task<IActionResult> PutMovie(int? movieId, MovieUpdateDto movieDto)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
         var result = await _serviceManager.MovieService.PutMovie(movieId, movieDto);
         if (!result)
-            return NotFound($"Movie with id {movieId} does not exist.");
+            return NotFound("Could not update movie.");
         return NoContent();
     }
 
@@ -93,7 +98,7 @@ public class MoviesController : ControllerBase
     {
         var result = await _serviceManager.MovieService.DeleteMovie(movieId);
         if (!result)
-            return NotFound($"Movie with id {movieId} does not exist.");
+            return NotFound("Could not delete movie.");
         return NoContent();
     }
 }

@@ -36,21 +36,6 @@ namespace Movie.Data.Migrations
                     b.ToTable("ActorVideoMovie");
                 });
 
-            modelBuilder.Entity("GenreMovieDetails", b =>
-                {
-                    b.Property<int>("GenresId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("MovieDetailsId")
-                        .HasColumnType("int");
-
-                    b.HasKey("GenresId", "MovieDetailsId");
-
-                    b.HasIndex("MovieDetailsId");
-
-                    b.ToTable("GenreMovieDetails");
-                });
-
             modelBuilder.Entity("Movie.Core.Model.Actor", b =>
                 {
                     b.Property<int>("Id")
@@ -83,9 +68,6 @@ namespace Movie.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("MovieDetailsId")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
                     b.ToTable("Genres", (string)null);
@@ -104,16 +86,16 @@ namespace Movie.Data.Migrations
 
                     b.Property<string>("Language")
                         .IsRequired()
-                        .HasMaxLength(3)
-                        .HasColumnType("nvarchar(3)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<int>("MovieId")
                         .HasColumnType("int");
 
                     b.Property<string>("Synopsis")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.HasKey("Id");
 
@@ -167,6 +149,9 @@ namespace Movie.Data.Migrations
                     b.Property<int>("Duration")
                         .HasColumnType("int");
 
+                    b.Property<int>("GenreId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -175,6 +160,8 @@ namespace Movie.Data.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("GenreId");
 
                     b.ToTable("Movies", (string)null);
                 });
@@ -190,21 +177,6 @@ namespace Movie.Data.Migrations
                     b.HasOne("Movie.Core.Model.VideoMovie", null)
                         .WithMany()
                         .HasForeignKey("MoviesId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("GenreMovieDetails", b =>
-                {
-                    b.HasOne("Movie.Core.Model.Genre", null)
-                        .WithMany()
-                        .HasForeignKey("GenresId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Movie.Core.Model.MovieDetails", null)
-                        .WithMany()
-                        .HasForeignKey("MovieDetailsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -229,6 +201,22 @@ namespace Movie.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Movie");
+                });
+
+            modelBuilder.Entity("Movie.Core.Model.VideoMovie", b =>
+                {
+                    b.HasOne("Movie.Core.Model.Genre", "Genre")
+                        .WithMany("Movies")
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Genre");
+                });
+
+            modelBuilder.Entity("Movie.Core.Model.Genre", b =>
+                {
+                    b.Navigation("Movies");
                 });
 
             modelBuilder.Entity("Movie.Core.Model.VideoMovie", b =>

@@ -31,6 +31,6 @@ public class UnitOfWork : IUnitOfWork
 
     public async Task CompleteAsync()
     {
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
     }
 }

@@ -30,11 +30,11 @@ public class ActorsController : ControllerBase
     // GET: api/actors/5
     // Get a specific actor by id
     [HttpGet("{actorId}")]
-    public async Task<ActionResult<IActorDto>> GetActor(int actorId, [FromQuery] bool? withMovies)
+    public async Task<ActionResult<ActorDto>> GetActor(int actorId, [FromQuery] bool? withMovies)
     {
         var result = await _serviceManager.ActorService.GetActor(actorId, withMovies);
         if (result is null)
-            return NotFound($"Actor with id {actorId} does not exist.");
+            return NotFound("Could not find the specified actor.");
         return Ok(result);
     }
 
@@ -45,7 +45,7 @@ public class ActorsController : ControllerBase
     {
         var result = await _serviceManager.ActorService.AddActorToMovie(movieId, actorId);
         if (!result)
-            return NotFound($"Movie with id {movieId} or actor with id {actorId} does not exist.");
+            return NotFound("Could not add actor to movie.");
         return Ok();
     }
 
@@ -54,6 +54,8 @@ public class ActorsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ActorDto>> PostActor(ActorCreateDto actorDto)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
         var result = await _serviceManager.ActorService.PostActor(actorDto);
         return CreatedAtAction("PostActor", new { id = result.Id }, actorDto);
     }
@@ -63,9 +65,11 @@ public class ActorsController : ControllerBase
     [HttpPut("{actorId}")]
     public async Task<IActionResult> PutActor(int? actorId, ActorUpdateDto actorDto)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
         var result = await _serviceManager.ActorService.PutActor(actorId, actorDto);
         if (!result)
-            return NotFound($"Actor with id {actorId} does not exist or the provided actor id does not match the id in the request body.");
+            return NotFound("Could not update the specified actor.");
         return NoContent();
     }
 
@@ -74,9 +78,11 @@ public class ActorsController : ControllerBase
     [HttpDelete("{actorId}")]
     public async Task<IActionResult> DeleteActor(int? actorId)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
         var result = await _serviceManager.ActorService.DeleteActor(actorId);
         if (!result)
-            return NotFound($"Actor with id {actorId} does not exist.");
+            return NotFound("Could not delete the specified actor.");
         return NoContent();
     }
 }

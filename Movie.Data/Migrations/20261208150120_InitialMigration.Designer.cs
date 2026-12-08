@@ -11,8 +11,8 @@ using Movie.Data.Context;
 namespace Movie.Data.Migrations
 {
     [DbContext(typeof(MovieAPIContext))]
-    [Migration("20261124152018_Migration_2")]
-    partial class Migration_2
+    [Migration("20261208150120_InitialMigration")]
+    partial class InitialMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,7 +24,7 @@ namespace Movie.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("ActorMovie", b =>
+            modelBuilder.Entity("ActorVideoMovie", b =>
                 {
                     b.Property<int>("ActorsId")
                         .HasColumnType("int");
@@ -36,10 +36,10 @@ namespace Movie.Data.Migrations
 
                     b.HasIndex("MoviesId");
 
-                    b.ToTable("ActorMovie");
+                    b.ToTable("ActorVideoMovie");
                 });
 
-            modelBuilder.Entity("MovieAPI.Models.Actor", b =>
+            modelBuilder.Entity("Movie.Core.Model.Actor", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -59,7 +59,7 @@ namespace Movie.Data.Migrations
                     b.ToTable("Actors", (string)null);
                 });
 
-            modelBuilder.Entity("MovieAPI.Models.Movie", b =>
+            modelBuilder.Entity("Movie.Core.Model.Genre", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -67,25 +67,16 @@ namespace Movie.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("DetailsId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Duration")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Title")
+                    b.Property<string>("GenreName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Year")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
-                    b.ToTable("Movies", (string)null);
+                    b.ToTable("Genres", (string)null);
                 });
 
-            modelBuilder.Entity("MovieAPI.Models.MovieDetails", b =>
+            modelBuilder.Entity("Movie.Core.Model.MovieDetails", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -96,23 +87,18 @@ namespace Movie.Data.Migrations
                     b.Property<int>("Budget")
                         .HasColumnType("int");
 
-                    b.Property<string>("Genre")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
                     b.Property<string>("Language")
                         .IsRequired()
-                        .HasMaxLength(3)
-                        .HasColumnType("nvarchar(3)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<int>("MovieId")
                         .HasColumnType("int");
 
                     b.Property<string>("Synopsis")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.HasKey("Id");
 
@@ -122,7 +108,7 @@ namespace Movie.Data.Migrations
                     b.ToTable("MovieDetails", (string)null);
                 });
 
-            modelBuilder.Entity("MovieAPI.Models.Review", b =>
+            modelBuilder.Entity("Movie.Core.Model.Review", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -152,35 +138,66 @@ namespace Movie.Data.Migrations
                     b.ToTable("Reviews", (string)null);
                 });
 
-            modelBuilder.Entity("ActorMovie", b =>
+            modelBuilder.Entity("Movie.Core.Model.VideoMovie", b =>
                 {
-                    b.HasOne("MovieAPI.Models.Actor", null)
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DetailsId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Duration")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GenreId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GenreId");
+
+                    b.ToTable("Movies", (string)null);
+                });
+
+            modelBuilder.Entity("ActorVideoMovie", b =>
+                {
+                    b.HasOne("Movie.Core.Model.Actor", null)
                         .WithMany()
                         .HasForeignKey("ActorsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("MovieAPI.Models.Movie", null)
+                    b.HasOne("Movie.Core.Model.VideoMovie", null)
                         .WithMany()
                         .HasForeignKey("MoviesId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("MovieAPI.Models.MovieDetails", b =>
+            modelBuilder.Entity("Movie.Core.Model.MovieDetails", b =>
                 {
-                    b.HasOne("MovieAPI.Models.Movie", "Movie")
+                    b.HasOne("Movie.Core.Model.VideoMovie", "Movie")
                         .WithOne("Details")
-                        .HasForeignKey("MovieAPI.Models.MovieDetails", "MovieId")
+                        .HasForeignKey("Movie.Core.Model.MovieDetails", "MovieId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Movie");
                 });
 
-            modelBuilder.Entity("MovieAPI.Models.Review", b =>
+            modelBuilder.Entity("Movie.Core.Model.Review", b =>
                 {
-                    b.HasOne("MovieAPI.Models.Movie", "Movie")
+                    b.HasOne("Movie.Core.Model.VideoMovie", "Movie")
                         .WithMany("Reviews")
                         .HasForeignKey("MovieId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -189,7 +206,23 @@ namespace Movie.Data.Migrations
                     b.Navigation("Movie");
                 });
 
-            modelBuilder.Entity("MovieAPI.Models.Movie", b =>
+            modelBuilder.Entity("Movie.Core.Model.VideoMovie", b =>
+                {
+                    b.HasOne("Movie.Core.Model.Genre", "Genre")
+                        .WithMany("Movies")
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Genre");
+                });
+
+            modelBuilder.Entity("Movie.Core.Model.Genre", b =>
+                {
+                    b.Navigation("Movies");
+                });
+
+            modelBuilder.Entity("Movie.Core.Model.VideoMovie", b =>
                 {
                     b.Navigation("Details");
 

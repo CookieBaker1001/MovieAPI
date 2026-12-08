@@ -77,11 +77,6 @@ public class ReviewRepository : IReviewRepository
 
     public async Task<Review?> PostReview(int movieId, ReviewCreateDto incomingReview)
     {
-        var movie = await _context.Movies.FindAsync(movieId);
-
-        if (movie is null)
-            return null;
-
         var reviewToCreate = new Review
         {
             ReviewerName = incomingReview.ReviewerName,
@@ -91,7 +86,6 @@ public class ReviewRepository : IReviewRepository
         };
 
         _context.Reviews.Add(reviewToCreate);
-        await _context.SaveChangesAsync();
 
         return reviewToCreate;
     }
@@ -117,22 +111,6 @@ public class ReviewRepository : IReviewRepository
 
         _context.Entry(review).State = EntityState.Modified;
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!ReviewExists(reviewId))
-            {
-                return false;
-            }
-            else
-            {
-                throw;
-            }
-        }
-
         return true;
     }
 
@@ -143,13 +121,7 @@ public class ReviewRepository : IReviewRepository
             return false;
 
         _context.Reviews.Remove(review);
-        await _context.SaveChangesAsync();
 
         return true;
-    }
-
-    private bool ReviewExists(int? id)
-    {
-        return _context.Reviews.Any(e => e.Id == id);
     }
 }

@@ -33,7 +33,7 @@ public class ReviewsController : ControllerBase
     {
         var result = await _serviceManager.ReviewService.GetReviewsForMovie(movieId, pageSize, page);
         if (result is null)
-            return NotFound($"Reviews for movie with id {movieId} do not exist.");
+            return NotFound("Could not find reviews for the specified movie.");
         return Ok(result);
     }
 
@@ -42,7 +42,11 @@ public class ReviewsController : ControllerBase
     [HttpPost("{movieId}")]
     public async Task<ActionResult<ReviewCreateDto>> PostReview(int movieId, ReviewCreateDto incomingReview)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
         var result = await _serviceManager.ReviewService.PostReview(movieId, incomingReview);
+        if (result is null)
+            return BadRequest("Review could not be created.");
         return CreatedAtAction("PostReview", incomingReview);
     }
 
@@ -51,9 +55,11 @@ public class ReviewsController : ControllerBase
     [HttpPut("{reviewId}")]
     public async Task<IActionResult> PutReview(int? reviewId, ReviewUpdateDto reviewDto)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
         var result = await _serviceManager.ReviewService.PutReview(reviewId, reviewDto);
         if (!result)
-            return NotFound($"Review with id {reviewId} does not exist.");
+            return NotFound("Could not update review.");
         return NoContent();
     }
 
@@ -64,7 +70,7 @@ public class ReviewsController : ControllerBase
     {
         var result = await _serviceManager.ReviewService.DeleteReview(reviewId);
         if (!result)
-            return NotFound($"Review with id {reviewId} does not exist.");
+            return NotFound("Could not delete review.");
         return NoContent();
     }
 }

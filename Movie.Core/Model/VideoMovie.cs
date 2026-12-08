@@ -11,6 +11,8 @@ public class VideoMovie
     public int Year { get; set; }
     [Range(0, int.MaxValue)]
     public int Duration { get; set; }
+    public int GenreId { get; set; }
+    public Genre Genre { get; set; } = null!;
     public int DetailsId { get; set; }
     public MovieDetails? Details { get; set; }
     public List<Actor> Actors { get; set; } = new List<Actor>();

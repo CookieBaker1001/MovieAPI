@@ -5,11 +5,9 @@ namespace Movie.Core.Model;
 public class MovieDetails
 {
     public int Id { get; set; }
-    [MinLength(1), MaxLength(100)]
-    public List<Genre> Genres { get; set; } = new List<Genre>();
-    [MaxLength(200)]
+    [MinLength(1), MaxLength(1000)]
     public string Synopsis { get; set; } = string.Empty;
-    [MinLength(1), MaxLength(3)]
+    [MinLength(1), MaxLength(50)]
     public string Language { get; set; } = string.Empty;
     [Range(0, int.MaxValue)]
     public int Budget { get; set; }

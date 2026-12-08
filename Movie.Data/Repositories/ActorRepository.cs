@@ -121,7 +121,7 @@ public class ActorRepository : IActorRepository
             return false;
 
         movie.Actors.Add(actor);
-        await _context.SaveChangesAsync();
+        //await _context.SaveChangesAsync();
 
         return true;
     }
@@ -134,7 +134,7 @@ public class ActorRepository : IActorRepository
             BirthYear = actorDto.BirthYear
         };
         _context.Actors.Add(actor);
-        await _context.SaveChangesAsync();
+        //await _context.SaveChangesAsync();
 
         return actor;
 
@@ -167,21 +167,21 @@ public class ActorRepository : IActorRepository
 
         _context.Entry(actor).State = EntityState.Modified;
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!await AnyAsync(actorId.Value))
-            {
-                return false;
-            }
-            else
-            {
-                throw;
-            }
-        }
+        //try
+        //{
+        //    await _context.SaveChangesAsync();
+        //}
+        //catch (DbUpdateConcurrencyException)
+        //{
+        //    if (!await AnyAsync(actorId.Value))
+        //    {
+        //        return false;
+        //    }
+        //    else
+        //    {
+        //        throw;
+        //    }
+        //}
 
         return true;
     }
@@ -195,7 +195,7 @@ public class ActorRepository : IActorRepository
         }
 
         _context.Actors.Remove(actor);
-        await _context.SaveChangesAsync();
+        //await _context.SaveChangesAsync();
 
         return true;
     }

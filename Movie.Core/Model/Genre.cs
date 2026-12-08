@@ -8,6 +8,5 @@ public class Genre
 {
     public int Id { get; set; }
     public string GenreName { get; set; } = string.Empty;
-    public int MovieDetailsId { get; set; }
-    public ICollection<MovieDetails> MovieDetails { get; set; } = new List<MovieDetails>();
+    public ICollection<VideoMovie> Movies { get; set; } = new List<VideoMovie>();
 }

@@ -44,8 +44,18 @@ internal class ActorService : IActorService
         {
             Id = actor.Id,
             Name = actor.Name,
-            BirthYear = actor.BirthYear
+            BirthYear = actor.BirthYear,
+            Movies = new List<MovieDto>()
         };
+        if (withMovies is true) {
+            actorDto.Movies = actor.Movies?.Select(m => new MovieDto
+            {
+                Id = m.Id,
+                Title = m.Title,
+                Year = m.Year,
+                Duration = m.Duration
+            }).ToList() ?? new List<MovieDto>();
+        }
 
         return actorDto;
     }
@@ -53,12 +63,15 @@ internal class ActorService : IActorService
     public async Task<bool> AddActorToMovie(int movieId, int actorId)
     {
         var result = await _unitOfWork.Actors.AddActorToMovie(movieId, actorId);
+        if (result) await _unitOfWork.CompleteAsync();
         return result;
     }
 
     public async Task<ActorDto> PostActor(ActorCreateDto actorDto)
     {
         var actor = await _unitOfWork.Actors.PostActor(actorDto);
+
+        await _unitOfWork.CompleteAsync();
 
         var actorToReturn = new ActorDto
         {
@@ -73,12 +86,14 @@ internal class ActorService : IActorService
     public async Task<bool> PutActor(int? actorId, ActorUpdateDto actorDto)
     {
         var result = await _unitOfWork.Actors.PutActor(actorId, actorDto);
+        if (result) await _unitOfWork.CompleteAsync();
         return result;
     }
 
     public async Task<bool> DeleteActor(int? actorId)
     {
         var result = await _unitOfWork.Actors.DeleteActor(actorId);
+        if (result) await _unitOfWork.CompleteAsync();
         return result;
     }
 }

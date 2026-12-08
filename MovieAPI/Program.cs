@@ -5,6 +5,7 @@ using Movie.Data.Context;
 using Movie.Data.Repositories;
 using Movie.Services;
 using Movie.Data.Seeder;
+using System.Reflection;
 
 namespace MovieAPI;
 
@@ -32,7 +33,11 @@ public class Program
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
         builder.Services.AddOpenApi();
 
-        builder.Services.AddSwaggerGen();
+        builder.Services.AddSwaggerGen(options => { 
+            var xmlFilename = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+            options.IncludeXmlComments(
+                Path.Combine(AppContext.BaseDirectory, xmlFilename));
+        });
 
         var app = builder.Build();
 

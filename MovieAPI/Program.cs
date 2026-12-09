@@ -1,11 +1,15 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Movie.Service.Contracts;
+using Microsoft.Extensions.Options;
 using Movie.Core.DomainContracts;
 using Movie.Data.Context;
 using Movie.Data.Repositories;
-using Movie.Services;
 using Movie.Data.Seeder;
+using Movie.Service.Contracts;
+using Movie.Services;
 using System.Reflection;
+using System.Text.Json;
+using Microsoft.AspNetCore.JsonPatch;
 
 namespace MovieAPI;
 
@@ -37,7 +41,7 @@ public class Program
             {
                 options.JsonSerializerOptions.ReferenceHandler =
                     System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
-            });
+            }).AddNewtonsoftJson();
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
         builder.Services.AddOpenApi();
 
@@ -72,4 +76,20 @@ public class Program
 
         app.Run();
     }
+
+    //static NewtonsoftJsonPatchInputFormatter GetJsonPatchInputFormatter()
+    //{
+    //    var builder = new ServiceCollection()
+    //        .AddLogging()
+    //        .AddMvc()
+    //        .AddNewtonsoftJson()
+    //        .Services.BuildServiceProvider();
+
+    //    return builder
+    //        .GetRequiredService<IOptions<MvcOptions>>()
+    //        .Value
+    //        .InputFormatters
+    //        .OfType<NewtonsoftJsonPatchInputFormatter>()
+    //        .First();
+    //}
 }

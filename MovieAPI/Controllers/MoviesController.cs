@@ -49,11 +49,12 @@ public class MoviesController : ControllerBase
     /// </summary>
     /// <param name="movieId">The ID of the movie to retrieve.</param>
     /// <param name="withActors">Whether to include the actors in the response.</param>
+    /// <param name="withDetails">Whether to include the details in the response.</param>
     /// <returns>A movie.</returns>
     [HttpGet("{movieId}")]
-    public async Task<ActionResult<MovieDto>> GetMovie(int movieId, [FromQuery] bool? withActors)
+    public async Task<ActionResult<MovieDto>> GetMovie(int movieId, [FromQuery] bool? withDetails, bool? withActors)
     {
-        var result = await _serviceManager.MovieService.GetMovie(movieId, withActors);
+        var result = await _serviceManager.MovieService.GetMovie(movieId, withDetails, withActors);
         //var result = await _unitOfWork.Movies.GetMovie(movieId, withActors);
         if (result is null)
             return NotFound("Could not find the specified movie.");
@@ -115,7 +116,7 @@ public class MoviesController : ControllerBase
     /// <param name="movieDto">The data for the updated movie.</param>
     /// <returns>Nothing.</returns>
     [HttpPut("{movieId}")]
-    public async Task<ActionResult> PutMovie(int? movieId, MovieUpdateDto movieDto)
+    public async Task<ActionResult> PutMovie(int movieId, MovieUpdateDto movieDto)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
@@ -132,20 +133,21 @@ public class MoviesController : ControllerBase
     /// <param name="patchDoc">The JSON Patch document containing the updates.</param>
     /// <returns>Nothing.</returns>
     [HttpPatch("{movieId}")]
-    public async Task<ActionResult> PatchMovie(int? movieId, [FromBody] JsonPatchDocument<MoviePatchDto> patchDocument)
+    public async Task<ActionResult> PatchMovie(int movieId, [FromBody] JsonPatchDocument<MoviePatchDto> patchDocument)
     {
-        if (movieId is null || patchDocument is null)
+        if (patchDocument is null)
             return BadRequest();
 
-        var movie = await _serviceManager.MovieService.GetMovie(movieId.Value, false);
+        var movie = await _serviceManager.MovieService.GetMovie(movieId, true, false);
 
         if (movie is null)
             return NotFound();
 
-        var movieDetails = await _serviceManager.MovieService.GetMovieDetails(movieId.Value);
+        var movieDetails = await _serviceManager.MovieService.GetMovieDetails(movieId);
 
         var moviePatchDto = new MoviePatchDto
         {
+            Id = movie.Id,
             Title = movie.Title,
             Year = movie.Year,
             Duration = movie.Duration,
@@ -162,7 +164,7 @@ public class MoviesController : ControllerBase
         if (!TryValidateModel(movie))
             return ValidationProblem(ModelState);
 
-        await _serviceManager.MovieService.PatchMovie(movieId.Value, moviePatchDto);
+        await _serviceManager.MovieService.PatchMovie(movieId, moviePatchDto);
 
         return NoContent();
     }
@@ -173,7 +175,7 @@ public class MoviesController : ControllerBase
     /// <param name="movieId">The ID of the movie to delete.</param>
     /// <returns>Nothing.</returns>
     [HttpDelete("{movieId}")]
-    public async Task<ActionResult> DeleteMovie(int? movieId)
+    public async Task<ActionResult> DeleteMovie(int movieId)
     {
         var result = await _serviceManager.MovieService.DeleteMovie(movieId);
         if (!result)

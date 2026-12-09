@@ -35,16 +35,16 @@ internal class MovieService : IMovieService
         return pagedResultToReturn;
     }
 
-    public async Task<MovieDto?> GetMovie(int movieId, bool? withActors)
+    public async Task<MovieDto?> GetMovie(int movieId, bool? withDetails, bool? withActors)
     {
-        var movie = await _unitOfWork.Movies.GetMovie(movieId, withActors);
-
-        if (movie is null)
+        if (!await _unitOfWork.Movies.AnyAsync(movieId))
             return null;
+
+        var movie = await _unitOfWork.Movies.GetMovie(movieId, withDetails, withActors);
 
         var movieDto = new MovieDto
         {
-            Id = movie.Id,
+            Id = movie!.Id,
             Title = movie.Title,
             Year = movie.Year,
             Duration = movie.Duration,
@@ -66,14 +66,14 @@ internal class MovieService : IMovieService
 
     public async Task<MovieDetailsDto?> GetMovieDetails(int movieId)
     {
-        var movieDetails = await _unitOfWork.Movies.GetMovieDetails(movieId);
-        
-        if (movieDetails is null)
+        if (!await _unitOfWork.Movies.AnyAsync(movieId))
             return null;
+
+        var movieDetails = await _unitOfWork.Movies.GetMovieDetails(movieId);
 
         var movieDetailDto = new MovieDetailsDto
         {
-            Synopsis = movieDetails.Synopsis,
+            Synopsis = movieDetails!.Synopsis,
             Language = movieDetails.Language,
             Budget = movieDetails.Budget
         };
@@ -82,13 +82,13 @@ internal class MovieService : IMovieService
 
     public async Task<MovieSummaryDto?> GetMovieSummary(int movieId)
     {
-        var movieWithDetails = await _unitOfWork.Movies.GetMovieWithDetails(movieId);
-
-        if (movieWithDetails is null)
+        if (!await _unitOfWork.Movies.AnyAsync(movieId))
             return null;
 
+        var movieWithDetails = await _unitOfWork.Movies.GetMovieWithDetails(movieId);
+
         var movieDetailDto = new MovieSummaryDto {
-            Title = movieWithDetails.Title,
+            Title = movieWithDetails!.Title,
             Year = movieWithDetails.Year,
             Duration = movieWithDetails.Duration,
             Genre = movieWithDetails.Genre.GenreName,
@@ -114,19 +114,28 @@ internal class MovieService : IMovieService
 
     public async Task<MovieDto?> PostMovie(MovieCreateDto incommingMovie)
     {
-        var movie = await _unitOfWork.Movies.PostMovie(incommingMovie);
-
-        if (movie is null)
+        if (!await _unitOfWork.Movies.AnyAsync(incommingMovie.GenreId))
             return null;
+
+        var movieToCreate = new VideoMovie
+        {
+            Title = incommingMovie.Title,
+            Year = incommingMovie.Year,
+            Duration = incommingMovie.Duration,
+            GenreId = incommingMovie.GenreId
+        };
+
+        var movie = await _unitOfWork.Movies.PostMovie(movieToCreate);
 
         await _unitOfWork.CompleteAsync();
 
         var movieDto = new MovieDto
         {
-            Id = movie.Id,
+            Id = movie!.Id,
             Title = movie.Title,
             Year = movie.Year,
-            Duration = movie.Duration
+            Duration = movie.Duration,
+            Genre = movie.Genre.GenreName
         };
 
         return movieDto;
@@ -134,41 +143,93 @@ internal class MovieService : IMovieService
 
     public async Task<MovieDetailsCreateDto?> PostMovieDetails(int movieId, MovieDetailsCreateDto details)
     {
-        var movieDetails = await _unitOfWork.Movies.PostMovieDetails(movieId, details);
-
-        if (movieDetails is null)
+        if (!await _unitOfWork.Movies.AnyAsync(movieId))
             return null;
+
+        var movie = await _unitOfWork.Movies.GetMovie(movieId, true, false);
+
+        if (movie!.Details is not null)
+            return null;
+
+        var movieDetailsToCreate = new MovieDetails
+        {
+            Synopsis = details.Synopsis,
+            Language = details.Language,
+            Budget = details.Budget,
+            MovieId = movieId
+        };
+
+        var movieDetails = await _unitOfWork.Movies.PostMovieDetails(movieId, movieDetailsToCreate);
 
         await _unitOfWork.CompleteAsync();
 
-        var movieDetailsCreateDto = new MovieDetailsCreateDto
+        return details;
+    }
+
+    public async Task<bool> PutMovie(int movieId, MovieUpdateDto movieDto)
+    {
+        if (movieId != movieDto.Id)
+            return false;
+
+        if (!await _unitOfWork.Movies.AnyAsync(movieId))
+            return false;
+
+        var movie = await _unitOfWork.Movies.GetMovie(movieId, false, false);
+
+        if (movieDto.Genre.HasValue) { 
+            var genre = await _unitOfWork.Movies.GetGenre(movieDto.Genre.Value);
+
+            if (genre is null)
+                return false;
+        }
+
+        movie!.Title = movieDto.Title ?? movie.Title;
+        movie.Year = movieDto.Year ?? movie.Year;
+        movie.Duration = movieDto.Duration ?? movie.Duration;
+        movie.GenreId = movieDto.Genre ?? movie.GenreId;
+
+        await _unitOfWork.CompleteAsync();
+
+        return true;
+    }
+
+    public async Task<bool> PatchMovie(int movieId, MoviePatchDto movieDto)
+    {
+        if (movieId != movieDto.Id)
+            return false;
+
+        if (!await _unitOfWork.Movies.AnyAsync(movieId))
+            return false;
+
+        var movie = await _unitOfWork.Movies.GetMovie(movieId, true, false);
+
+        var details = await _unitOfWork.Movies.GetMovieDetails(movieId);
+
+        movie!.Title = movieDto.Title ?? movie.Title;
+        movie.Year = movieDto.Year ?? movie.Year;
+        movie.Duration = movieDto.Duration ?? movie.Duration;
+        
+        if (movie.Details is not null)
         {
-            Synopsis = movieDetails.Synopsis,
-            Language = movieDetails.Language,
-            Budget = movieDetails.Budget
-        };
+            movie.Details.Synopsis = movieDto.Synopsis ?? movie.Details.Synopsis;
+            movie.Details.Language = movieDto.Language ?? movie.Details.Language;
+            movie.Details.Budget = movieDto.Budget ?? movie.Details.Budget;
+        }
 
-        return movieDetailsCreateDto;
+        await _unitOfWork.CompleteAsync();
+
+        return true;
     }
 
-    public async Task<bool> PutMovie(int? movieId, MovieUpdateDto movieDto)
+    public async Task<bool> DeleteMovie(int movieId)
     {
-        var result = await _unitOfWork.Movies.PutMovie(movieId, movieDto);
-        if (result) await _unitOfWork.CompleteAsync();
-        return result;
-    }
+        if (!await _unitOfWork.Movies.AnyAsync(movieId))
+            return false;
 
-    public async Task<bool> PatchMovie(int? movieId, MoviePatchDto movieDto)
-    {
-        var result = await _unitOfWork.Movies.PatchMovie(movieId, movieDto);
-        if (result) await _unitOfWork.CompleteAsync();
-        return result;
-    }
+        await _unitOfWork.Movies.DeleteMovie(movieId);
 
-    public async Task<bool> DeleteMovie(int? movieId)
-    {
-        var result = await _unitOfWork.Movies.DeleteMovie(movieId);
-        if (result) await _unitOfWork.CompleteAsync();
-        return result;
+        await _unitOfWork.CompleteAsync();
+
+        return true;
     }
 }

@@ -37,6 +37,9 @@ public class MovieRepository : IMovieRepository
                 .Where(m => m.Actors.Any(a => a.Name.Contains(actor)));
         }
 
+        moviesQuery = moviesQuery
+            .Include(m => m.Genre);
+
         int totalCount = await moviesQuery.CountAsync();
 
         var movies = await moviesQuery
@@ -68,8 +71,13 @@ public class MovieRepository : IMovieRepository
         var movieQuery = _context.Movies.AsQueryable()
             .Where(m => m.Id == movieId);
 
-        if (withActors.HasValue) { 
-            movieQuery = movieQuery.Include(m => m.Actors);
+        movieQuery = movieQuery
+            .Include(m => m.Genre);
+
+        if (withActors.HasValue)
+        {
+            movieQuery = movieQuery
+                .Include(m => m.Actors);
         }
 
         var movie = await movieQuery.FirstOrDefaultAsync();
@@ -80,8 +88,21 @@ public class MovieRepository : IMovieRepository
         return movie;
     }
 
+    public async Task<MovieDetails?> GetMovieDetails(int movieId)
+    {
+        var movie = await _context.Movies
+            .Where(m => m.Id == movieId)
+            .Include(m => m.Details)
+            .FirstOrDefaultAsync();
+        
+        if (movie is null || movie.Details is null)
+            return null;
+
+        return movie.Details;
+    }
+
     // GET: api/movies/5/details
-    public async Task<VideoMovie?> GetMovieDetails(int movieId)
+    public async Task<VideoMovie?> GetMovieWithDetails(int movieId)
     {
         var movie = await _context.Movies
             .Where(m => m.Id == movieId)
@@ -111,7 +132,7 @@ public class MovieRepository : IMovieRepository
         int id = await _context.Genres.FindAsync(incommingMovie.GenreId) is null ? -1 : incommingMovie.GenreId;
         if (id == -1)
             return null;
-    
+
         _context.Movies.Add(movieToCreate);
 
         return movieToCreate;
@@ -169,6 +190,33 @@ public class MovieRepository : IMovieRepository
         movie.Year = movieDto.Year ?? movie.Year;
         movie.Duration = movieDto.Duration ?? movie.Duration;
         movie.GenreId = movieDto.Genre ?? movie.GenreId;
+
+        _context.Entry(movie).State = EntityState.Modified;
+
+        return true;
+    }
+
+    public async Task<bool> PatchMovie(int? movieId, MoviePatchDto movieDto)
+    {
+        var movie = await _context.Movies
+            .Include(m => m.Genre)
+            .Include(m => m.Details)
+            .FirstOrDefaultAsync(m => m.Id == movieId);
+
+        if (movie is null)
+            return false;
+
+        movie.Title = movieDto.Title ?? movie.Title;
+        movie.Year = movieDto.Year ?? movie.Year;
+        movie.Duration = movieDto.Duration ?? movie.Duration;
+        //movie.GenreId = movieDto.GenreId ?? movie.GenreId;
+
+        if (movie.Details is not null)
+        {
+            movie.Details.Synopsis = movieDto.Synopsis ?? movie.Details.Synopsis;
+            movie.Details.Language = movieDto.Language ?? movie.Details.Language;
+            movie.Details.Budget = movieDto.Budget ?? movie.Details.Budget;
+        }
 
         _context.Entry(movie).State = EntityState.Modified;
 

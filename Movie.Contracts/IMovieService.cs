@@ -7,9 +7,11 @@ public interface IMovieService
 {
     Task<PagedResult<MovieDto>> GetMovies(string? genre, int? year, string? actor, int pageSize, int page);
     Task<MovieDto?> GetMovie(int movieId, bool? withActors);
-    Task<MovieSummaryDto?> GetMovieDetails(int movieId);
+    Task<MovieDetailsDto?> GetMovieDetails(int movieId);
+    Task<MovieSummaryDto?> GetMovieSummary(int movieId);
     Task<MovieDto?> PostMovie(MovieCreateDto incommingMovie);
     Task<MovieDetailsCreateDto?> PostMovieDetails(int movieId, MovieDetailsCreateDto details);
     Task<bool> PutMovie(int? movieId, MovieUpdateDto movieDto);
+    Task<bool> PatchMovie(int? movieId, MoviePatchDto movieDto);
     Task<bool> DeleteMovie(int? movieId);
 }

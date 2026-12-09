@@ -4,6 +4,7 @@ using Movie.Core.DTO;
 using Movie.Core.DomainContracts;
 using Movie.Service.Contracts;
 using Movie.Core.Pagination;
+using Microsoft.AspNetCore.JsonPatch;
 
 namespace MovieAPI.Controllers;
 
@@ -65,10 +66,10 @@ public class MoviesController : ControllerBase
     /// <param name="movieId">The ID of the movie for which to retrieve details.</param>
     /// <returns>A movie summary.</returns>
     [HttpGet("{movieId}/details")]
-    public async Task<ActionResult<MovieSummaryDto>> GetMovieDetails(int movieId) 
+    public async Task<ActionResult<MovieSummaryDto>> GetMovieSummary(int movieId) 
     {
         //var result = await _unitOfWork.Movies.GetMovieDetails(movieId);
-        var result = await _serviceManager.MovieService.GetMovieDetails(movieId);
+        var result = await _serviceManager.MovieService.GetMovieSummary(movieId);
         if (result is null)
             return NotFound("Could not find details for the specified movie.");
         return Ok(result);
@@ -121,6 +122,48 @@ public class MoviesController : ControllerBase
         var result = await _serviceManager.MovieService.PutMovie(movieId, movieDto);
         if (!result)
             return NotFound("Could not update movie.");
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Allows for partial updates to a specific movie by id, using a JSON Patch document. Returns no content if successful, or not found if the movie does not exist.
+    /// </summary>
+    /// <param name="movieId">The ID of the movie to update.</param>
+    /// <param name="patchDoc">The JSON Patch document containing the updates.</param>
+    /// <returns>Nothing.</returns>
+    [HttpPatch("{movieId}")]
+    public async Task<ActionResult> PatchMovie(int? movieId, [FromBody] JsonPatchDocument<MoviePatchDto> patchDocument)
+    {
+        if (movieId is null || patchDocument is null)
+            return BadRequest();
+
+        var movie = await _serviceManager.MovieService.GetMovie(movieId.Value, false);
+
+        if (movie is null)
+            return NotFound();
+
+        var movieDetails = await _serviceManager.MovieService.GetMovieDetails(movieId.Value);
+
+        var moviePatchDto = new MoviePatchDto
+        {
+            Title = movie.Title,
+            Year = movie.Year,
+            Duration = movie.Duration,
+            Synopsis = movieDetails?.Synopsis,
+            Language = movieDetails?.Language,
+            Budget = movieDetails?.Budget
+        };
+
+        patchDocument.ApplyTo(moviePatchDto, ModelState);
+
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        if (!TryValidateModel(movie))
+            return ValidationProblem(ModelState);
+
+        await _serviceManager.MovieService.PatchMovie(movieId.Value, moviePatchDto);
+
         return NoContent();
     }
 

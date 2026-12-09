@@ -7,18 +7,30 @@ using Movie.Core.Pagination;
 
 namespace MovieAPI.Controllers;
 
+/// <summary>
+/// Controller for managing reviews in the MovieAPI. Provides endpoints for retrieving, creating, updating, and deleting reviews, as well as retrieving reviews for specific movies.
+/// </summary>
 [Route("api/[controller]")]
 [ApiController]
 public class ReviewsController : ControllerBase
 {
     private readonly IServiceManager _serviceManager;
+
+    /// <summary>
+    /// Allows the controller to access the service layer for review-related operations.
+    /// </summary>
+    /// <param name="serviceManager">An instance of the service manager.</param>
     public ReviewsController(IServiceManager serviceManager)
     {
         _serviceManager = serviceManager;
     }
 
-    // GET: api/reviews
-    // Get all reviews
+    /// <summary>
+    /// Gets a list of reviews with optional pagination. Returns a paged result of reviews.
+    /// </summary>
+    /// <param name="pageSize">The number of reviews to return per page.</param>
+    /// <param name="page">The page number to return.</param>
+    /// <returns>A list of reviews with added metadata.</returns>
     [HttpGet]
     public async Task<ActionResult<PagedResult<ReviewDto>?>> GetReviews(int pageSize = 10, int page = 1)
     {
@@ -26,10 +38,15 @@ public class ReviewsController : ControllerBase
         return Ok(result);
     }
 
-    // GET: api/reviews/5
-    // Get all reviews for a specific movie
+    /// <summary>
+    /// Gets a list of reviews for a specific movie. Supports pagination with page size and page number parameters.
+    /// </summary>
+    /// <param name="movieId">The ID of the movie for which to retrieve reviews.</param>
+    /// <param name="pageSize">The number of reviews to return per page.</param>
+    /// <param name="page">The page number to return.</param>
+    /// <returns>A list of reviews with added metadata.</returns>
     [HttpGet("{movieId}")]
-    public async Task<ActionResult<IEnumerable<ReviewDto>?>> GetReviewsForMovie(int movieId, int pageSize = 10, int page = 1)
+    public async Task<ActionResult<PagedResult<ReviewDto>?>> GetReviewsForMovie(int movieId, int pageSize = 10, int page = 1)
     {
         var result = await _serviceManager.ReviewService.GetReviewsForMovie(movieId, pageSize, page);
         if (result is null)
@@ -37,8 +54,12 @@ public class ReviewsController : ControllerBase
         return Ok(result);
     }
 
-    // POST: api/reviews
-    // Post a new review for a specific movie
+    /// <summary>
+    /// Creates a new review for a specific movie. Returns the created review with its assigned ID.
+    /// </summary>
+    /// <param name="movieId">The ID of the movie for which to create a review.</param>
+    /// <param name="incomingReview">The data for the new review.</param>
+    /// <returns>A review.</returns>
     [HttpPost("{movieId}")]
     public async Task<ActionResult<ReviewCreateDto>> PostReview(int movieId, ReviewCreateDto incomingReview)
     {
@@ -50,10 +71,14 @@ public class ReviewsController : ControllerBase
         return CreatedAtAction("PostReview", incomingReview);
     }
 
-    // PUT: api/reviews/5
-    // Update a specific review by id
+    /// <summary>
+    /// Adds new information about a specific review to an already existing review. Returns the updated review with its assigned ID.
+    /// </summary>
+    /// <param name="reviewId">The ID of the review to update.</param>
+    /// <param name="reviewDto">The data for the updated review.</param>
+    /// <returns>Nothing.</returns>
     [HttpPut("{reviewId}")]
-    public async Task<IActionResult> PutReview(int? reviewId, ReviewUpdateDto reviewDto)
+    public async Task<ActionResult> PutReview(int? reviewId, ReviewUpdateDto reviewDto)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
@@ -63,10 +88,13 @@ public class ReviewsController : ControllerBase
         return NoContent();
     }
 
-    // DELETE: api/reviews/5
-    // Delete a specific review by id
+    /// <summary>
+    /// Removes a specific review from the database by id. Returns no content if successful, or not found if the review does not exist.
+    /// </summary>
+    /// <param name="reviewId">The ID of the review to delete.</param>
+    /// <returns>Nothing.</returns>
     [HttpDelete("{reviewId}")]
-    public async Task<IActionResult> DeleteReview(int? reviewId)
+    public async Task<ActionResult> DeleteReview(int? reviewId)
     {
         var result = await _serviceManager.ReviewService.DeleteReview(reviewId);
         if (!result)

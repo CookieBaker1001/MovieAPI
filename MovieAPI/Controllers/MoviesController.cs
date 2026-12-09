@@ -7,18 +7,33 @@ using Movie.Core.Pagination;
 
 namespace MovieAPI.Controllers;
 
+/// <summary>
+/// Controller for managing movies in the MovieAPI. Provides endpoints for retrieving, creating, updating, and deleting movies, as well as retrieving movie details and associated actors.
+/// </summary>
 [Route("api/[controller]")]
 [ApiController]
 public class MoviesController : ControllerBase
 {
     private readonly IServiceManager _serviceManager;
+
+    /// <summary>
+    /// Allows the controller to access the service layer for movie-related operations.
+    /// </summary>
+    /// <param name="serviceManager">An instance of the service manager.</param>
     public MoviesController(IServiceManager serviceManager)
     {
         _serviceManager = serviceManager;
     }
 
-    // GET: api/movies
-    // Get all movies
+    /// <summary>
+    /// Gets a list of movies with optional filtering by genre, year, and actor. Supports pagination with page size and page number parameters.
+    /// </summary>
+    /// <param name="genre">The genre of the movies to filter by. Has to be an int that corresponds with a genre in the database.</param>
+    /// <param name="year">The year of the movies to filter by.</param>
+    /// <param name="actor">The actor to filter by.</param>
+    /// <param name="pageSize">The number of movies to return per page.</param>
+    /// <param name="page">The page number to return.</param>
+    /// <returns>A list of movies with added metadata.</returns>
     [HttpGet]
     public async Task<ActionResult<PagedResult<MovieDto>>> GetMovies(
         [FromQuery] string? genre, int? year, string? actor, 
@@ -28,8 +43,12 @@ public class MoviesController : ControllerBase
         return Ok(result);
     }
 
-    // GET: api/movies/5
-    // Get a specific movie by id
+    /// <summary>
+    /// Gets a specific movie by id, with optional inclusion of actors. 
+    /// </summary>
+    /// <param name="movieId">The ID of the movie to retrieve.</param>
+    /// <param name="withActors">Whether to include the actors in the response.</param>
+    /// <returns>A movie.</returns>
     [HttpGet("{movieId}")]
     public async Task<ActionResult<MovieDto>> GetMovie(int movieId, [FromQuery] bool? withActors)
     {
@@ -40,8 +59,11 @@ public class MoviesController : ControllerBase
         return Ok(result);
     }
 
-    // GET: api/movies/5/details
-    // Get details for a specific movie
+    /// <summary>
+    /// Gets the details of a specific movie by id, including its reviews and ratings.
+    /// </summary>
+    /// <param name="movieId">The ID of the movie for which to retrieve details.</param>
+    /// <returns>A movie summary.</returns>
     [HttpGet("{movieId}/details")]
     public async Task<ActionResult<MovieSummaryDto>> GetMovieDetails(int movieId) 
     {
@@ -52,8 +74,11 @@ public class MoviesController : ControllerBase
         return Ok(result);
     }
 
-    // POST: api/movies
-    // Post a new movie
+    /// <summary>
+    /// Adds a new movie to the database. Returns the created movie with its assigned ID.
+    /// </summary>
+    /// <param name="incommingMovie">The data for the new movie.</param>
+    /// <returns>A movie.</returns>
     [HttpPost]
     public async Task<ActionResult<MovieCreateDto>> PostMovie(MovieCreateDto incommingMovie)
     {
@@ -65,8 +90,12 @@ public class MoviesController : ControllerBase
         return CreatedAtAction("PostMovie", new { id = result.Id }, result);
     }
 
-    // POST: api/movies/5
-    // Post details to a movie
+    /// <summary>
+    /// Adds a new movie details entry for a specific movie to the database. Returns the created movie details with its assigned ID.
+    /// </summary>
+    /// <param name="movieId">The ID of the movie for which to add details.</param>
+    /// <param name="details">The details to add.</param>
+    /// <returns>A movie details entry.</returns>
     [HttpPost("{movieId}")]
     public async Task<ActionResult<MovieDetailsCreateDto>> PostMovieDetails(int movieId, MovieDetailsCreateDto details)
     {
@@ -78,10 +107,14 @@ public class MoviesController : ControllerBase
         return CreatedAtAction("PostMovieDetails", result);
     }
 
-    // PUT: api/movies/5
-    // Update a specific movie by id
+    /// <summary>
+    /// Adds new information about a specific movie to an already existing movie, not including any details nor associated actors. Returns the updated movie with its assigned ID.
+    /// </summary>
+    /// <param name="movieId">The ID of the movie to update.</param>
+    /// <param name="movieDto">The data for the updated movie.</param>
+    /// <returns>Nothing.</returns>
     [HttpPut("{movieId}")]
-    public async Task<IActionResult> PutMovie(int? movieId, MovieUpdateDto movieDto)
+    public async Task<ActionResult> PutMovie(int? movieId, MovieUpdateDto movieDto)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
@@ -91,10 +124,13 @@ public class MoviesController : ControllerBase
         return NoContent();
     }
 
-    // DELETE: api/movies/5
-    // Delete a specific movie by id
+    /// <summary>
+    /// Removes a specific movie from the database by id. Returns no content if successful, or not found if the movie does not exist.
+    /// </summary>
+    /// <param name="movieId">The ID of the movie to delete.</param>
+    /// <returns>Nothing.</returns>
     [HttpDelete("{movieId}")]
-    public async Task<IActionResult> DeleteMovie(int? movieId)
+    public async Task<ActionResult> DeleteMovie(int? movieId)
     {
         var result = await _serviceManager.MovieService.DeleteMovie(movieId);
         if (!result)

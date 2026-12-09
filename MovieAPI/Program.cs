@@ -9,8 +9,16 @@ using System.Reflection;
 
 namespace MovieAPI;
 
+/// <summary>
+/// Entry point for the MovieAPI application. Configures services, middleware, and the HTTP request pipeline.
+/// </summary>
 public class Program
 {
+    /// <summary>
+    /// Main method that configures and runs the MovieAPI application. Sets up services, middleware, and the HTTP request pipeline, including database context, repositories, service manager, controllers, and Swagger for API documentation.
+    /// </summary>
+    /// <param name="args">Arguments passed to the application.</param>
+    /// <exception cref="InvalidOperationException">Thrown if/when the connection string is not found.</exception>
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);

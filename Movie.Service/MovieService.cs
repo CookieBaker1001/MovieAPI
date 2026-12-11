@@ -3,6 +3,7 @@ using Movie.Core.DomainContracts;
 using Movie.Core.DTO;
 using Movie.Core.Model;
 using Movie.Core.Pagination;
+using Movie.Core.Exceptions;
 
 namespace Movie.Services;
 
@@ -35,10 +36,10 @@ internal class MovieService : IMovieService
         return pagedResultToReturn;
     }
 
-    public async Task<MovieDto?> GetMovie(int movieId, bool? withDetails, bool? withActors)
+    public async Task<MovieDto> GetMovie(int movieId, bool? withDetails, bool? withActors)
     {
         if (!await _unitOfWork.Movies.AnyAsync(movieId))
-            return null;
+            throw new NotFoundException($"Movie with id {movieId} was not found.");
 
         var movie = await _unitOfWork.Movies.GetMovie(movieId, withDetails, withActors);
 
@@ -64,10 +65,10 @@ internal class MovieService : IMovieService
         return movieDto;
     }
 
-    public async Task<MovieDetailsDto?> GetMovieDetails(int movieId)
+    public async Task<MovieDetailsDto> GetMovieDetails(int movieId)
     {
         if (!await _unitOfWork.Movies.AnyAsync(movieId))
-            return null;
+            throw new NotFoundException($"Movie with id {movieId} was not found to have any details.");
 
         var movieDetails = await _unitOfWork.Movies.GetMovieDetails(movieId);
 
@@ -80,10 +81,10 @@ internal class MovieService : IMovieService
         return movieDetailDto;
     }
 
-    public async Task<MovieSummaryDto?> GetMovieSummary(int movieId)
+    public async Task<MovieSummaryDto> GetMovieSummary(int movieId)
     {
         if (!await _unitOfWork.Movies.AnyAsync(movieId))
-            return null;
+            throw new NotFoundException($"Movie with id {movieId} was not found.");
 
         var movieWithDetails = await _unitOfWork.Movies.GetMovieWithDetails(movieId);
 
@@ -112,10 +113,10 @@ internal class MovieService : IMovieService
         return movieDetailDto;
     }
 
-    public async Task<MovieDto?> PostMovie(MovieCreateDto incommingMovie)
+    public async Task<MovieDto> PostMovie(MovieCreateDto incommingMovie)
     {
         if (!await _unitOfWork.Movies.AnyAsync(incommingMovie.GenreId))
-            return null;
+            throw new BadRequestException($"Genre with id {incommingMovie.GenreId} does not exist.");
 
         var movieToCreate = new VideoMovie
         {
@@ -141,15 +142,15 @@ internal class MovieService : IMovieService
         return movieDto;
     }
 
-    public async Task<MovieDetailsCreateDto?> PostMovieDetails(int movieId, MovieDetailsCreateDto details)
+    public async Task<MovieDetailsCreateDto> PostMovieDetails(int movieId, MovieDetailsCreateDto details)
     {
         if (!await _unitOfWork.Movies.AnyAsync(movieId))
-            return null;
+            throw new BadRequestException($"Movie with id {movieId} was not found.");
 
         var movie = await _unitOfWork.Movies.GetMovie(movieId, true, false);
 
         if (movie!.Details is not null)
-            return null;
+            throw new BadRequestException($"Movie with id {movieId} already has details.");
 
         var movieDetailsToCreate = new MovieDetails
         {
@@ -169,10 +170,10 @@ internal class MovieService : IMovieService
     public async Task<bool> PutMovie(int movieId, MovieUpdateDto movieDto)
     {
         if (movieId != movieDto.Id)
-            return false;
+            throw new BadRequestException($"Movie ID of {movieId} does not match the ID of {movieDto.Id} in the request body.");
 
         if (!await _unitOfWork.Movies.AnyAsync(movieId))
-            return false;
+            throw new NotFoundException($"Movie with id {movieId} was not found.");
 
         var movie = await _unitOfWork.Movies.GetMovie(movieId, false, false);
 
@@ -180,7 +181,7 @@ internal class MovieService : IMovieService
             var genre = await _unitOfWork.Movies.GetGenre(movieDto.Genre.Value);
 
             if (genre is null)
-                return false;
+                throw new BadRequestException($"Genre with id {movieDto.Genre.Value} does not exist.");
         }
 
         movie!.Title = movieDto.Title ?? movie.Title;
@@ -196,10 +197,10 @@ internal class MovieService : IMovieService
     public async Task<bool> PatchMovie(int movieId, MoviePatchDto movieDto)
     {
         if (movieId != movieDto.Id)
-            return false;
+            throw new BadRequestException($"Movie ID of {movieId} does not match the ID of {movieDto.Id} in the request body.");
 
         if (!await _unitOfWork.Movies.AnyAsync(movieId))
-            return false;
+            throw new NotFoundException($"Movie with id {movieId} was not found.");
 
         var movie = await _unitOfWork.Movies.GetMovie(movieId, true, false);
 
@@ -224,7 +225,7 @@ internal class MovieService : IMovieService
     public async Task<bool> DeleteMovie(int movieId)
     {
         if (!await _unitOfWork.Movies.AnyAsync(movieId))
-            return false;
+            throw new NotFoundException($"Movie with id {movieId} was not found.");
 
         await _unitOfWork.Movies.DeleteMovie(movieId);
 

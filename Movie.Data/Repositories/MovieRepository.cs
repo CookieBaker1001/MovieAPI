@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Movie.Core.DomainContracts;
 using Movie.Core.DTO;
+using Movie.Core.Exceptions;
 using Movie.Core.Model;
 using Movie.Core.Pagination;
 using Movie.Data.Context;
@@ -15,7 +16,6 @@ public class MovieRepository : IMovieRepository
         _context = context;
     }
 
-    // GET: api/movies
     public async Task<PagedResult<VideoMovie>> GetMovies(
         string? genre, int? year, string? actor, int pageSize, int page)
     {
@@ -65,8 +65,7 @@ public class MovieRepository : IMovieRepository
         return pagedResult;
     }
 
-    // GET: api/movies/5
-    public async Task<VideoMovie?> GetMovie(int movieId, bool? withDetails, bool? withActors)
+    public async Task<VideoMovie> GetMovie(int movieId, bool? withDetails, bool? withActors)
     {
         var movieQuery = _context.Movies.AsQueryable()
             .Where(m => m.Id == movieId);
@@ -84,13 +83,10 @@ public class MovieRepository : IMovieRepository
 
         var movie = await movieQuery.FirstOrDefaultAsync();
 
-        if (movie is null)
-            return null;
-
-        return movie;
+        return movie!;
     }
 
-    public async Task<MovieDetails?> GetMovieDetails(int movieId)
+    public async Task<MovieDetails> GetMovieDetails(int movieId)
     {
         var movie = await _context.Movies
             .Where(m => m.Id == movieId)
@@ -98,13 +94,12 @@ public class MovieRepository : IMovieRepository
             .FirstOrDefaultAsync();
         
         if (movie is null || movie.Details is null)
-            return null;
+            throw new NotFoundException($"Movie with id {movieId} was not found to have any details.");
 
         return movie.Details;
     }
 
-    // GET: api/movies/5/details
-    public async Task<VideoMovie?> GetMovieWithDetails(int movieId)
+    public async Task<VideoMovie> GetMovieWithDetails(int movieId)
     {
         var movie = await _context.Movies
             .Where(m => m.Id == movieId)
@@ -114,26 +109,17 @@ public class MovieRepository : IMovieRepository
             .Include(m => m.Reviews)
             .FirstAsync();
 
-        if (movie is null)
-            return null;
-
         return movie;
     }
 
-    // POST: api/movies
-    public async Task<VideoMovie?> PostMovie(VideoMovie incommingMovie)
+    public async Task<VideoMovie> PostMovie(VideoMovie incommingMovie)
     {
-        int id = await _context.Genres.FindAsync(incommingMovie.GenreId) is null ? -1 : incommingMovie.GenreId;
-        if (id == -1)
-            return null;
-
         _context.Movies.Add(incommingMovie);
 
         return incommingMovie;
     }
 
-    // POST: api/movies/5/details
-    public async Task<MovieDetails?> PostMovieDetails(int movieId, MovieDetails details)
+    public async Task<MovieDetails> PostMovieDetails(int movieId, MovieDetails details)
     {
         var movie = await _context.Movies.FindAsync(movieId);
         movie!.Details = details;
@@ -142,7 +128,6 @@ public class MovieRepository : IMovieRepository
         return details;
     }
 
-    // DELETE: api/movies/5
     public async Task<bool> DeleteMovie(int? movieId)
     {
         var movie = await _context.Movies.FindAsync(movieId);

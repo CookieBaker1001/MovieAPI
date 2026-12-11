@@ -92,7 +92,7 @@ public class ActorsController : ControllerBase
     /// <param name="actorDto">The data for the updated actor.</param>
     /// <returns>Nothing.</returns>
     [HttpPut("{actorId}")]
-    public async Task<ActionResult> PutActor(int? actorId, ActorUpdateDto actorDto)
+    public async Task<ActionResult> PutActor(int actorId, ActorUpdateDto actorDto)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
@@ -108,7 +108,7 @@ public class ActorsController : ControllerBase
     /// <param name="actorId">The ID of the actor to delete.</param>
     /// <returns>Nothing.</returns>
     [HttpDelete("{actorId}")]
-    public async Task<ActionResult> DeleteActor(int? actorId)
+    public async Task<ActionResult> DeleteActor(int actorId)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);

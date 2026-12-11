@@ -15,7 +15,7 @@ public class ReviewRepository : IReviewRepository
         _context = context;
     }
 
-    public async Task<PagedResult<Review>?> GetReviews(int pageSize, int page)
+    public async Task<PagedResult<Review>> GetReviews(int pageSize, int page)
     {
         var reviewQuery = _context.Reviews.AsQueryable();
 
@@ -25,9 +25,6 @@ public class ReviewRepository : IReviewRepository
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
-
-        if (reviews is null)
-            return null;
 
         var pagedResult = new PagedResult<Review>
         {
@@ -44,7 +41,7 @@ public class ReviewRepository : IReviewRepository
         return pagedResult;
     }
 
-    public async Task<PagedResult<Review>?> GetReviewsForMovie(int movieId, int pageSize, int page)
+    public async Task<PagedResult<Review>> GetReviewsForMovie(int movieId, int pageSize, int page)
     {
         var reviewQuery = _context.Reviews
             .Where(r => r.MovieId == movieId)
@@ -56,9 +53,6 @@ public class ReviewRepository : IReviewRepository
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
-
-        if (reviews is null)
-            return null;
 
         var pagedResult = new PagedResult<Review>
         {
@@ -75,53 +69,37 @@ public class ReviewRepository : IReviewRepository
         return pagedResult;
     }
 
-    public async Task<Review?> PostReview(int movieId, ReviewCreateDto incomingReview)
+    public async Task<Review> PostReview(int movieId, Review review)
     {
-        var reviewToCreate = new Review
-        {
-            ReviewerName = incomingReview.ReviewerName,
-            Comment = incomingReview.Comment,
-            Rating = incomingReview.Rating,
-            MovieId = movieId
-        };
+        _context.Reviews.Add(review);
 
-        _context.Reviews.Add(reviewToCreate);
-
-        return reviewToCreate;
+        return review;
     }
 
-    public async Task<bool> PutReview(int? reviewId, ReviewUpdateDto reviewDto)
+    public async Task<bool> PutReview(int reviewId, Review review)
     {
-        if (reviewId != reviewDto.Id)
-            return false;
+        var reviewToUpdate = await _context.Reviews.FindAsync(reviewId);
 
-        var review = await _context.Reviews.FindAsync(reviewId);
-        if (review is null)
-            return false;
+        review.ReviewerName = reviewToUpdate!.ReviewerName;
+        review.Comment = reviewToUpdate.Comment;
+        review.Rating = reviewToUpdate.Rating;
 
-        bool isUpdated = (reviewDto.ReviewerName != null && reviewDto.ReviewerName != review.ReviewerName)
-            || (reviewDto.Comment != null && reviewDto.Comment != review.Comment)
-            || (reviewDto.Rating != null && reviewDto.Rating != review.Rating);
-        if (!isUpdated)
-            return true;
-
-        review.ReviewerName = reviewDto.ReviewerName ?? review.ReviewerName;
-        review.Comment = reviewDto.Comment ?? review.Comment;
-        review.Rating = reviewDto.Rating ?? review.Rating;
-
-        _context.Entry(review).State = EntityState.Modified;
+        _context.Reviews.Update(review);
 
         return true;
     }
 
-    public async Task<bool> DeleteReview(int? reviewId)
+    public async Task<bool> DeleteReview(int reviewId)
     {
         var review = await _context.Reviews.FindAsync(reviewId);
-        if (review is null)
-            return false;
 
-        _context.Reviews.Remove(review);
+        _context.Reviews.Remove(review!);
 
         return true;
+    }
+
+    public async Task<bool> AnyAsync(int id)
+    {
+        return await _context.Reviews.AnyAsync(r => r.Id == id);
     }
 }

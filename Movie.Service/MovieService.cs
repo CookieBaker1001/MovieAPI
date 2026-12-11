@@ -93,9 +93,9 @@ internal class MovieService : IMovieService
             Year = movieWithDetails.Year,
             Duration = movieWithDetails.Duration,
             Genre = movieWithDetails.Genre.GenreName,
-            Synopsis = movieWithDetails.Details?.Synopsis,
-            Language = movieWithDetails.Details?.Language,
-            Budget = movieWithDetails.Details?.Budget,
+            Synopsis = movieWithDetails.Details?.Synopsis ?? null,
+            Language = movieWithDetails.Details?.Language ?? null,
+            Budget = movieWithDetails.Details?.Budget ?? null,
             Actors = movieWithDetails.Actors.Select(a => new ActorDto
             {
                 Id = a.Id,

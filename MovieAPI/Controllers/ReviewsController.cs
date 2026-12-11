@@ -78,7 +78,7 @@ public class ReviewsController : ControllerBase
     /// <param name="reviewDto">The data for the updated review.</param>
     /// <returns>Nothing.</returns>
     [HttpPut("{reviewId}")]
-    public async Task<ActionResult> PutReview(int? reviewId, ReviewUpdateDto reviewDto)
+    public async Task<ActionResult> PutReview(int reviewId, ReviewUpdateDto reviewDto)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
@@ -94,7 +94,7 @@ public class ReviewsController : ControllerBase
     /// <param name="reviewId">The ID of the review to delete.</param>
     /// <returns>Nothing.</returns>
     [HttpDelete("{reviewId}")]
-    public async Task<ActionResult> DeleteReview(int? reviewId)
+    public async Task<ActionResult> DeleteReview(int reviewId)
     {
         var result = await _serviceManager.ReviewService.DeleteReview(reviewId);
         if (!result)

@@ -1,7 +1,9 @@
-﻿using Movie.Service.Contracts;
-using Movie.Core.DomainContracts;
+﻿using Movie.Core.DomainContracts;
 using Movie.Core.DTO;
+using Movie.Core.Exceptions;
+using Movie.Core.Model;
 using Movie.Core.Pagination;
+using Movie.Service.Contracts;
 
 namespace Movie.Services;
 
@@ -33,16 +35,16 @@ internal class ActorService : IActorService
         return pagedResult;
     }
 
-    public async Task<ActorDto?> GetActor(int actorId, bool? withMovies)
+    public async Task<ActorDto> GetActor(int actorId, bool? withMovies)
     {
+        if (!await _unitOfWork.Actors.AnyAsync(actorId))
+            throw new NotFoundException($"Actor with id {actorId} was not found.");
+
         var actor = await _unitOfWork.Actors.GetActor(actorId, withMovies);
-        
-        if (actor is null)
-            return null;
 
         var actorDto = new ActorDto
         {
-            Id = actor.Id,
+            Id = actor!.Id,
             Name = actor.Name,
             BirthYear = actor.BirthYear,
             Movies = new List<MovieDto>()
@@ -62,38 +64,62 @@ internal class ActorService : IActorService
 
     public async Task<bool> AddActorToMovie(int movieId, int actorId)
     {
-        var result = await _unitOfWork.Actors.AddActorToMovie(movieId, actorId);
-        if (result) await _unitOfWork.CompleteAsync();
-        return result;
+        if (!await _unitOfWork.Movies.AnyAsync(movieId))
+            throw new NotFoundException($"Movie with id {movieId} was not found.");
+        if (!await _unitOfWork.Actors.AnyAsync(actorId))
+            throw new NotFoundException($"Actor with id {actorId} was not found.");
+
+        await _unitOfWork.Actors.AddActorToMovie(movieId, actorId);
+        await _unitOfWork.CompleteAsync();
+        return true;
     }
 
     public async Task<ActorDto> PostActor(ActorCreateDto actorDto)
     {
-        var actor = await _unitOfWork.Actors.PostActor(actorDto);
+        var actor = new Actor
+        {
+            Name = actorDto.Name,
+            BirthYear = actorDto.BirthYear
+        };
+
+        var actorResult = await _unitOfWork.Actors.PostActor(actor);
 
         await _unitOfWork.CompleteAsync();
 
         var actorToReturn = new ActorDto
         {
-            Id = actor.Id,
-            Name = actor.Name,
-            BirthYear = actor.BirthYear
+            Id = actorResult.Id,
+            Name = actorResult.Name,
+            BirthYear = actorResult.BirthYear
         };
 
         return actorToReturn;
     }
 
-    public async Task<bool> PutActor(int? actorId, ActorUpdateDto actorDto)
+    public async Task<bool> PutActor(int actorId, ActorUpdateDto actorDto)
     {
-        var result = await _unitOfWork.Actors.PutActor(actorId, actorDto);
-        if (result) await _unitOfWork.CompleteAsync();
-        return result;
+        if (!await _unitOfWork.Actors.AnyAsync(actorId))
+            throw new NotFoundException($"Actor with id {actorId} was not found.");
+
+        var actor = new Actor
+        {
+            Id = actorDto.Id,
+            Name = actorDto.Name,
+            BirthYear = actorDto.BirthYear
+        };
+
+        await _unitOfWork.Actors.PutActor(actorId, actor);
+        await _unitOfWork.CompleteAsync();
+        return true;
     }
 
-    public async Task<bool> DeleteActor(int? actorId)
+    public async Task<bool> DeleteActor(int actorId)
     {
-        var result = await _unitOfWork.Actors.DeleteActor(actorId);
-        if (result) await _unitOfWork.CompleteAsync();
-        return result;
+        if (!await _unitOfWork.Actors.AnyAsync(actorId))
+            throw new NotFoundException($"Actor with id {actorId} was not found.");
+
+        await _unitOfWork.Actors.DeleteActor(actorId);
+        await _unitOfWork.CompleteAsync();
+        return true;
     }
 }

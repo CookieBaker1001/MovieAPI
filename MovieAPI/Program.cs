@@ -10,6 +10,7 @@ using Movie.Services;
 using System.Reflection;
 using System.Text.Json;
 using Microsoft.AspNetCore.JsonPatch;
+using MovieAPI.Middleware;
 
 namespace MovieAPI;
 
@@ -42,6 +43,15 @@ public class Program
                 options.JsonSerializerOptions.ReferenceHandler =
                     System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
             }).AddNewtonsoftJson();
+
+        builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+        builder.Services.AddProblemDetails(options => {
+            options.CustomizeProblemDetails = context => {
+                context.ProblemDetails.Extensions["traceId"] = 
+                    context.HttpContext.TraceIdentifier;
+            };
+        });
+
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
         builder.Services.AddOpenApi();
 
@@ -68,8 +78,9 @@ public class Program
             app.UseSwaggerUI();
         }
 
-        app.UseHttpsRedirection();
+        app.UseExceptionHandler();
 
+        app.UseHttpsRedirection();
         app.UseAuthorization();
 
         app.MapControllers();

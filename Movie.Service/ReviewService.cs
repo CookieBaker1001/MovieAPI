@@ -1,7 +1,9 @@
-﻿using Movie.Service.Contracts;
-using Movie.Core.DomainContracts;
+﻿using Movie.Core.DomainContracts;
 using Movie.Core.DTO;
+using Movie.Core.Exceptions;
+using Movie.Core.Model;
 using Movie.Core.Pagination;
+using Movie.Service.Contracts;
 
 namespace Movie.Services;
 
@@ -35,16 +37,16 @@ internal class ReviewService : IReviewService
         return pagedResult;
     }
 
-    public async Task<PagedResult<ReviewDto>?> GetReviewsForMovie(int movieId, int pageSize, int page)
+    public async Task<PagedResult<ReviewDto>> GetReviewsForMovie(int movieId, int pageSize, int page)
     {
-        var pagedData = await _unitOfWork.Reviews.GetReviewsForMovie(movieId, Math.Clamp(pageSize, 1, 100), page);
+        if (!await _unitOfWork.Movies.AnyAsync(movieId))
+            throw new NotFoundException($"Movie with id {movieId} was not found.");
 
-        if (pagedData is null)
-            return null;
+        var pagedData = await _unitOfWork.Reviews.GetReviewsForMovie(movieId, Math.Clamp(pageSize, 1, 100), page);
 
         var pagedResult = new PagedResult<ReviewDto>
         {
-            Meta = pagedData.Meta,
+            Meta = pagedData!.Meta,
             Data = pagedData.Data.Select(r => new ReviewDto
             {
                 Id = r.Id,
@@ -58,41 +60,62 @@ internal class ReviewService : IReviewService
         return pagedResult;
     }
 
-    public async Task<ReviewDto?> PostReview(int movieId, ReviewCreateDto incomingReview)
+    public async Task<ReviewDto> PostReview(int movieId, ReviewCreateDto incomingReview)
     {
-        var movie = await _unitOfWork.Movies.AnyAsync(movieId);
-        if (!movie)
-            return null;
+        if (!await _unitOfWork.Movies.AnyAsync(movieId))
+            throw new NotFoundException($"Movie with id {movieId} was not found.");
 
-        var review = await _unitOfWork.Reviews.PostReview(movieId, incomingReview);
-        
-        if (review is null)
-            return null;
+        var review = new Review
+        {
+            ReviewerName = incomingReview.ReviewerName,
+            Comment = incomingReview.Comment,
+            Rating = incomingReview.Rating,
+            MovieId = movieId
+        };
+
+        var reviewResult = await _unitOfWork.Reviews.PostReview(movieId, review);
 
         await _unitOfWork.CompleteAsync();
 
         var reviewDto = new ReviewDto
         {
-            ReviewerName = review.ReviewerName,
-            Comment = review.Comment,
-            Rating = review.Rating,
-            MovieId = review.MovieId
+            ReviewerName = reviewResult.ReviewerName,
+            Comment = reviewResult.Comment,
+            Rating = reviewResult.Rating,
+            MovieId = reviewResult.MovieId
         };
 
         return reviewDto;
     }
 
-    public async Task<bool> PutReview(int? reviewId, ReviewUpdateDto reviewDto)
+    public async Task<bool> PutReview(int reviewId, ReviewUpdateDto reviewDto)
     {
-        var result = await _unitOfWork.Reviews.PutReview(reviewId, reviewDto);
-        if (result) await _unitOfWork.CompleteAsync();
-        return result;
+        if (reviewId != reviewDto.Id)
+            throw new BadRequestException($"Review ID of {reviewId} does not match the ID {reviewDto.Id} in the request body.");
+
+        if (!await _unitOfWork.Reviews.AnyAsync(reviewId))
+            throw new NotFoundException($"Review with id {reviewId} was not found.");
+
+        var review = new Review
+        {
+            Id = reviewDto.Id,
+            ReviewerName = reviewDto.ReviewerName,
+            Comment = reviewDto.Comment,
+            Rating = reviewDto.Rating
+        };
+
+        await _unitOfWork.Reviews.PutReview(reviewId, review);
+        await _unitOfWork.CompleteAsync();
+        return true;
     }
 
-    public async Task<bool> DeleteReview(int? reviewId)
+    public async Task<bool> DeleteReview(int reviewId)
     {
-        var result = await _unitOfWork.Reviews.DeleteReview(reviewId);
-        if (result) await _unitOfWork.CompleteAsync();
-        return result;
+        if (!await _unitOfWork.Reviews.AnyAsync(reviewId))
+            throw new NotFoundException($"Review with id {reviewId} was not found.");
+
+        await _unitOfWork.Reviews.DeleteReview(reviewId);
+        await _unitOfWork.CompleteAsync();
+        return true;
     }
 }

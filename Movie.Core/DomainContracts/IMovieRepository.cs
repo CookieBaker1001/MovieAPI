@@ -7,11 +7,11 @@ namespace Movie.Core.DomainContracts;
 public interface IMovieRepository
 {
     Task<PagedResult<VideoMovie>> GetMovies(string? genre, int? year, string? actor, int pageSize, int page);
-    Task<VideoMovie?> GetMovie(int movieId, bool? withDetails, bool? withActors);
-    Task<MovieDetails?> GetMovieDetails(int movieId);
-    Task<VideoMovie?> GetMovieWithDetails(int movieId);
-    Task<VideoMovie?> PostMovie(VideoMovie incommingMovie);
-    Task<MovieDetails?> PostMovieDetails(int movieId, MovieDetails details);
+    Task<VideoMovie> GetMovie(int movieId, bool? withDetails, bool? withActors);
+    Task<MovieDetails> GetMovieDetails(int movieId);
+    Task<VideoMovie> GetMovieWithDetails(int movieId);
+    Task<VideoMovie> PostMovie(VideoMovie incommingMovie);
+    Task<MovieDetails> PostMovieDetails(int movieId, MovieDetails details);
     Task<bool> DeleteMovie(int? movieId);
     Task<bool> AnyAsync(int id);
     Task<Genre?> GetGenre(int genreId);

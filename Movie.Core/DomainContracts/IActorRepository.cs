@@ -7,10 +7,10 @@ namespace Movie.Core.DomainContracts;
 public interface IActorRepository
 {
     Task<PagedResult<Actor>> GetActors(string? name, int? birthYear, int pageSize, int page);
-    Task<Actor?> GetActor(int actorId, bool? withMovies);
+    Task<Actor> GetActor(int actorId, bool? withMovies);
     Task<bool> AddActorToMovie(int movieId, int actorId);
-    Task<Actor> PostActor(ActorCreateDto actorDto);
-    Task<bool> PutActor(int? actorId, ActorUpdateDto actorDto);
-    Task<bool> DeleteActor(int? actorId);
+    Task<Actor> PostActor(Actor actor);
+    Task<bool> PutActor(int actorId, Actor actor);
+    Task<bool> DeleteActor(int actorId);
     Task<bool> AnyAsync(int actorId);
 }

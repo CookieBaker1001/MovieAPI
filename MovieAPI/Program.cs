@@ -28,6 +28,16 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
         var connectionString = builder.Configuration.GetConnectionString("MovieAPIContext") ?? throw new InvalidOperationException("Connection string 'MovieAPIContext' not found.");
+        
+        builder.Services.AddCors(options => {
+            options.AddPolicy("BlazorWebAppMovieAPI", policy => 
+            {
+                policy.WithOrigins("https://localhost:7168")
+                    .AllowAnyHeader()
+                    .AllowAnyMethod();
+                      
+            });
+        });
 
         builder.Services.AddDbContext<MovieAPIContext>(options => options.UseSqlServer(connectionString));
         builder.Services.AddScoped<IMovieRepository, MovieRepository>();
@@ -79,6 +89,8 @@ public class Program
         }
 
         app.UseExceptionHandler();
+
+        app.UseCors("BlazorWebAppMovieAPI");
 
         app.UseHttpsRedirection();
         app.UseAuthorization();

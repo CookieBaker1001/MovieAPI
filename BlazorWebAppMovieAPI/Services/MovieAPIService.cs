@@ -1,4 +1,5 @@
 ﻿using BlazorWebAppMovieAPI.Models;
+using Movie.Core.Pagination;
 
 namespace BlazorWebAppMovieAPI.Services;
 
@@ -17,7 +18,8 @@ public class MovieAPIService
     public async Task<List<MovieDto>> GetMoviesAsync()
     {
         using var client = _httpClientFactory.CreateClient("MovieAPI");
-        return await client.GetFromJsonAsync<List<MovieDto>>("api/movies");
+        var result = await client.GetFromJsonAsync<PagedResult<MovieDto>>("api/movies");
+        return result?.Data.ToList() ?? new List<MovieDto>();
     }
 
     public async Task<MovieDto?> GetMovieByIdAsync(int id)
@@ -36,5 +38,12 @@ public class MovieAPIService
         }
 
         return null;
+    }
+
+    public async Task<List<ActorDto>> GetActorsAsync()
+    {
+        using var client = CreateClient();
+        var result = await client.GetFromJsonAsync<PagedResult<ActorDto>>("api/actors");
+        return result?.Data.ToList() ?? new List<ActorDto>();
     }
 }

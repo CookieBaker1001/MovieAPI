@@ -3,7 +3,7 @@ using Movie.Core.DTO;
 using Movie.Core.Exceptions;
 using Movie.Core.Model;
 using Movie.Core.Pagination;
-using Movie.Service.Contracts;
+using Movie.Service.Contracts.Services;
 
 namespace Movie.Services;
 

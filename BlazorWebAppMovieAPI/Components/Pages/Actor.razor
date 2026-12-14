@@ -1,0 +1,61 @@
+﻿@page "/actors"
+
+@using BlazorWebAppMovieAPI.Models
+@using BlazorWebAppMovieAPI.Services
+@inject MovieAPIService MovieApi
+
+<PageTitle>Skådespelare</PageTitle>
+<h1>Skådespelare</h1>
+
+@if (IsLoading)
+{
+    <p>Laddar skådespelare. . .</p>
+}
+else if (errorMessage is not null)
+{
+    <p class="text-danger">@errorMessage</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Namn</th>
+                <th>Föddelseår</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var actor in actors)
+            {
+                <tr>
+                    <td>@actor.Name</td>
+                    <td>@actor.BirthYear</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<ActorDto> actors = new();
+
+    private bool IsLoading = true;
+
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            actors = await MovieApi.GetActorsAsync();
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = $"Ett fel uppstod vid hämtning av skådespelare: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+}

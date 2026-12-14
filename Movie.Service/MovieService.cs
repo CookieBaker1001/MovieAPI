@@ -1,9 +1,9 @@
-﻿using Movie.Service.Contracts;
-using Movie.Core.DomainContracts;
+﻿using Movie.Core.DomainContracts;
 using Movie.Core.DTO;
 using Movie.Core.Model;
 using Movie.Core.Pagination;
 using Movie.Core.Exceptions;
+using Movie.Service.Contracts.Services;
 
 namespace Movie.Services;
 

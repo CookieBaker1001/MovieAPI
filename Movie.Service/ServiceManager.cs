@@ -1,5 +1,6 @@
 ﻿using Movie.Service.Contracts;
 using Movie.Core.DomainContracts;
+using Movie.Service.Contracts.Services;
 
 namespace Movie.Services;
 

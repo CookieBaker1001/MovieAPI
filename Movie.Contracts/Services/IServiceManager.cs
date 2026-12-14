@@ -1,4 +1,6 @@
-﻿namespace Movie.Service.Contracts;
+﻿using Movie.Service.Contracts.Services;
+
+namespace Movie.Service.Contracts;
 
 public interface IServiceManager
 {

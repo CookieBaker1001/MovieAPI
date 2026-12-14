@@ -9,7 +9,7 @@
 
 @if (IsLoading)
 {
-    <p>Laddar filmer. . .</p>
+    <p>Laddar skådespelare. . .</p>
 }
 else if (errorMessage is not null)
 {
@@ -17,12 +17,18 @@ else if (errorMessage is not null)
 }
 else
 {
+    <p>
+        <a href="movies/create">Skapa ny film</a>
+    </p>
+
     <table class="table">
         <thead>
             <tr>
-                <th>Tittel</th>
+                <th>Titel</th>
                 <th>År</th>
                 <th>Genre</th>
+                <th>Speltid</th>
+                <th></th>
             </tr>
         </thead>
         <tbody>
@@ -32,17 +38,22 @@ else
                     <td>@movie.Title</td>
                     <td>@movie.Year</td>
                     <td>@movie.Genre</td>
+                    <td>@movie.Duration</td>
+                    <td>
+                        <a href="@($"movies/edit?id={movie.Id}")">Redigera</a> |
+                        <a href="@($"movies/details?id={movie.Id}")">Detaljer</a> |
+                        <a href="@($"movies/delete?id={movie.Id}")">Radera</a>
+                    </td>
                 </tr>
             }
         </tbody>
-    </table>    
+    </table>
 }
 
 @code {
     private List<MovieDto> movies = new();
 
     private bool IsLoading = true;
-
     private string? errorMessage;
 
     protected override async Task OnInitializedAsync()

@@ -17,6 +17,10 @@ else if (errorMessage is not null)
 }
 else
 {
+    <p>
+        <a href="movies/create">Create New</a>
+    </p>
+
     <table class="table">
         <thead>
             <tr>
@@ -40,7 +44,6 @@ else
     private List<ActorDto> actors = new();
 
     private bool IsLoading = true;
-
     private string? errorMessage;
 
     protected override async Task OnInitializedAsync()

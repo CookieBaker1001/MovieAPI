@@ -28,6 +28,12 @@ public class MovieAPIService
         return await client.GetFromJsonAsync<MovieDto?>($"api/movies/{id}");
     }
 
+    public async Task<MovieSummaryDto?> GetMovieSummaryByIdAsync(int id)
+    {
+        using var client = CreateClient();
+        return await client.GetFromJsonAsync<MovieSummaryDto?>($"api/movies/{id}/details");
+    }
+
     public async Task<MovieDto?> CreateMovieAsync(CreateMovieDto createMovieDto) { 
         var client = CreateClient();
 

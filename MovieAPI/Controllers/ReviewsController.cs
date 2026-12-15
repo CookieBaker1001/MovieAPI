@@ -1,17 +1,21 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Movie.Core.DTO;
 using Movie.Core.DomainContracts;
-using Movie.Service.Contracts;
+using Movie.Core.DTO;
 using Movie.Core.Pagination;
+using Movie.Service.Contracts;
+using System.Text;
 
 namespace MovieAPI.Controllers;
 
 /// <summary>
 /// Controller for managing reviews in the MovieAPI. Provides endpoints for retrieving, creating, updating, and deleting reviews, as well as retrieving reviews for specific movies.
 /// </summary>
-[Route("api/[controller]")]
 [ApiController]
+[Route("api/v{version:ApiVersion}/[controller]")]
+[ApiVersion("1.0")]
+[ApiVersion("2.0")]
 public class ReviewsController : ControllerBase
 {
     private readonly IServiceManager _serviceManager;
@@ -32,6 +36,7 @@ public class ReviewsController : ControllerBase
     /// <param name="page">The page number to return.</param>
     /// <returns>A list of reviews with added metadata.</returns>
     [HttpGet]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult<PagedResult<ReviewDto>?>> GetReviews(int pageSize = 10, int page = 1)
     {
         var result = await _serviceManager.ReviewService.GetReviews(pageSize, page);
@@ -46,6 +51,7 @@ public class ReviewsController : ControllerBase
     /// <param name="page">The page number to return.</param>
     /// <returns>A list of reviews with added metadata.</returns>
     [HttpGet("{movieId}")]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult<PagedResult<ReviewDto>?>> GetReviewsForMovie(int movieId, int pageSize = 10, int page = 1)
     {
         var result = await _serviceManager.ReviewService.GetReviewsForMovie(movieId, pageSize, page);
@@ -61,6 +67,7 @@ public class ReviewsController : ControllerBase
     /// <param name="incomingReview">The data for the new review.</param>
     /// <returns>A review.</returns>
     [HttpPost("{movieId}")]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult<ReviewCreateDto>> PostReview(int movieId, ReviewCreateDto incomingReview)
     {
         if (!ModelState.IsValid)
@@ -78,6 +85,7 @@ public class ReviewsController : ControllerBase
     /// <param name="reviewDto">The data for the updated review.</param>
     /// <returns>Nothing.</returns>
     [HttpPut("{reviewId}")]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult> PutReview(int reviewId, ReviewUpdateDto reviewDto)
     {
         if (!ModelState.IsValid)
@@ -94,11 +102,29 @@ public class ReviewsController : ControllerBase
     /// <param name="reviewId">The ID of the review to delete.</param>
     /// <returns>Nothing.</returns>
     [HttpDelete("{reviewId}")]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult> DeleteReview(int reviewId)
     {
         var result = await _serviceManager.ReviewService.DeleteReview(reviewId);
         if (!result)
             return NotFound("Could not delete review.");
         return NoContent();
+    }
+
+    /// <summary>
+    /// Test endpoint for version 2 of the controller
+    /// </summary>
+    /// <param name="name">Name parameter</param>
+    /// <param name="age">Age parameter</param>
+    /// <returns>Greeting string</returns>
+    [HttpGet]
+    [MapToApiVersion("2.0")]
+    public async Task<ActionResult> GetRandomInfoV2([FromQuery] string? name, int? age)
+    {
+        StringBuilder result = new StringBuilder();
+        result.AppendLine($"Hello from version 2 of the Reviews Controller!");
+        if (name is not null) result.AppendLine($"Your name is {name}");
+        if (age is not null) result.AppendLine($"Your age is {age}");
+        return Ok(result.ToString());
     }
 }

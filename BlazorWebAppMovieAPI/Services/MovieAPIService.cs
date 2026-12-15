@@ -34,16 +34,37 @@ public class MovieAPIService
         return await client.GetFromJsonAsync<MovieSummaryDto?>($"api/movies/{id}/details");
     }
 
-    public async Task<MovieDto?> CreateMovieAsync(CreateMovieDto createMovieDto) { 
+    public async Task<MovieDto?> CreateMovieAsync(CreateMovieDto createMovieDto) 
+    {
+
+        Console.WriteLine($"Creating movie: {createMovieDto.Title}");
+
         var client = CreateClient();
 
         var response = await client.PostAsJsonAsync("api/movies", createMovieDto);
+        var responseContent = await response.Content.ReadAsStringAsync();
 
-        if (response.IsSuccessStatusCode) { 
-            return await response.Content.ReadFromJsonAsync<MovieDto>();
+        if (!response.IsSuccessStatusCode) {
+            Console.WriteLine($"Status code: {response.StatusCode}");
+            Console.WriteLine($"Response: {responseContent}");
+
+            return null;
         }
 
-        return null;
+        return await response.Content.ReadFromJsonAsync<MovieDto>();
+    }
+
+    public async Task UpdateMovieAsync(int id, UpdateMovieDto updateMovieDto) 
+    { 
+        using var client = CreateClient();
+        await client.PutAsJsonAsync($"api/movies/{id}", updateMovieDto);
+    }
+
+    public async Task<List<GenreDto>> GetGenresAsync()
+    {
+        using var client = CreateClient();
+        var result = await client.GetFromJsonAsync<List<GenreDto>>("api/movies/genres");
+        return result ?? new List<GenreDto>();
     }
 
     public async Task<List<ActorDto>> GetActorsAsync()

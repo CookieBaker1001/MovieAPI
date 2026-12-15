@@ -142,8 +142,24 @@ public class MovieRepository : IMovieRepository
         return await _context.Movies.AnyAsync(e => e.Id == id);
     }
 
+    public async Task<List<Genre>> GetGenres()
+    {
+        var genres = await _context.Genres.ToListAsync();
+        return genres.Select(g => new Genre
+        {
+            Id = g.Id,
+            GenreName = g.GenreName
+        }).ToList();
+    }
+
     public async Task<Genre?> GetGenre(int genreId)
     {
-        return await _context.Genres.FindAsync(genreId);
+        var genre = await _context.Genres.FindAsync(genreId);
+        if (genre is null) return null;
+        return new Genre
+        {
+            Id = genre.Id,
+            GenreName = genre.GenreName
+        };
     }
 }

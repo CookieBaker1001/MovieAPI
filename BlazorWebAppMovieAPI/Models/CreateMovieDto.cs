@@ -1,11 +1,14 @@
-﻿namespace BlazorWebAppMovieAPI.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace BlazorWebAppMovieAPI.Models;
+
+public class CreateMovieDto
 {
-    public record CreateMovieDto(
-        string Title, 
-        int Year, 
-        string Genre, 
-        int Duration,
-        string Synopsis,
-        string Language,
-        int Budget);
+    [Required]
+    public string Title { get; set; } = string.Empty;
+    [Range(1800, 2026)]
+    public int Year { get; set; }
+    [Range(0, int.MaxValue)]
+    public int Duration { get; set; }
+    public int GenreId { get; set; }
 }

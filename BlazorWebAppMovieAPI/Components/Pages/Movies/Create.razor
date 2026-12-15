@@ -1,0 +1,66 @@
+﻿@page "/movies/create"
+
+@using BlazorWebAppMovieAPI.Models
+@using BlazorWebAppMovieAPI.Services
+@inject MovieAPIService MovieApi
+@inject NavigationManager NavigationManager
+
+<PageTitle>Skapa film</PageTitle>
+<h1>Skapa film</h1>
+
+@{
+    if (errorMessage is not null)
+    {
+        <p class="text-danger">@errorMessage</p>
+    }
+    <EditForm method="post" Model="newMovie" OnValidSubmit="CreateMovieAsync" FormName="create" Enhance>
+        <DataAnnotationsValidator />
+        <div class="mb-3">
+            <label for="title" class="form-label">Titel:</label>
+            <InputText id="title" @bind-Value="newMovie.Title" class="form-control"></InputText>
+            <ValidationMessage For="() => newMovie.Title" class="text-danger" />
+        </div>
+        <div class="mb-3">
+            <label for="year" class="form-label">År:</label>
+            <InputNumber id="year" @bind-Value="newMovie.Year" class="form-control" />
+            <ValidationMessage For="() => newMovie.Year" class="text-danger" />
+        </div>
+        <div class="mb-3">
+            <label for="genre" class="form-label">Genre (Id):</label>
+            <InputNumber id="genre" @bind-Value="newMovie.GenreId" class="form-control" />
+            <ValidationMessage For="() => newMovie.GenreId" class="text-danger" />
+        </div>
+        <div class="mb-3">
+            <label for="duration" class="form-label">Speltid (sekunder):</label>
+            <InputNumber id="duration" @bind-Value="newMovie.Duration" class="form-control" />
+            <ValidationMessage For="() => newMovie.Duration" class="text-danger" />
+        </div>
+        <button type="submit" class="btn btn-primary">Create</button>
+    </EditForm>
+}
+
+@code {
+    [SupplyParameterFromForm]
+    private CreateMovieDto? newMovie { get; set; } = default!;
+
+    private string? errorMessage;
+
+    protected override void OnInitialized()
+    {
+        newMovie ??= new CreateMovieDto();
+    }
+
+    public async Task CreateMovieAsync()
+    {
+        errorMessage = null;
+        MovieDto? result = await MovieApi.CreateMovieAsync(newMovie);
+        if (result is not null)
+        {
+            NavigationManager.NavigateTo($"/movies/details?id={result.Id}");
+        }
+        else
+        {
+            errorMessage = "Ett fel uppstod vid skapandet av film.";
+        }
+    }
+}

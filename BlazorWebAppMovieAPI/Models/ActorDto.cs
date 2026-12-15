@@ -1,3 +1,6 @@
 ﻿namespace BlazorWebAppMovieAPI.Models;
 
-public record ActorDto(string Name, int BirthYear);
+public class ActorDto{
+    public string Name { get; set; } = string.Empty;
+    public int BirthYear { get; set; }
+}

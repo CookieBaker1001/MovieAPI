@@ -14,4 +14,5 @@ public interface IMovieService
     Task<bool> PutMovie(int movieId, MovieUpdateDto movieDto);
     Task<bool> PatchMovie(int movieId, MoviePatchDto movieDto);
     Task<bool> DeleteMovie(int movieId);
+    Task<List<GenreDto>> GetGenres();
 }

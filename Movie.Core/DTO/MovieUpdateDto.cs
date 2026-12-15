@@ -10,5 +10,5 @@ public class MovieUpdateDto
     public int? Year { get; set; }
     [Range(0, int.MaxValue)]
     public int? Duration { get; set; }
-    public int? Genre { get; set; }
+    public int? GenreId { get; set; }
 }

@@ -14,5 +14,6 @@ public interface IMovieRepository
     Task<MovieDetails> PostMovieDetails(int movieId, MovieDetails details);
     Task<bool> DeleteMovie(int? movieId);
     Task<bool> AnyAsync(int id);
+    Task<List<Genre>> GetGenres();
     Task<Genre?> GetGenre(int genreId);
 }

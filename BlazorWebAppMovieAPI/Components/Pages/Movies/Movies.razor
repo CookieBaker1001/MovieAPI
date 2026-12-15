@@ -1,0 +1,74 @@
+﻿@page "/movies"
+
+@using BlazorWebAppMovieAPI.Models
+@using BlazorWebAppMovieAPI.Services
+@inject MovieAPIService MovieApi
+
+<PageTitle>Filmer</PageTitle>
+<h1>Filmer</h1>
+
+@if (IsLoading)
+{
+    <p>Laddar skådespelare. . .</p>
+}
+else if (errorMessage is not null)
+{
+    <p class="text-danger">@errorMessage</p>
+}
+else
+{
+    <p>
+        <a href="movies/create">Skapa ny film</a>
+    </p>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Titel</th>
+                <th>År</th>
+                <th>Genre</th>
+                <th>Speltid</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var movie in movies)
+            {
+                <tr>
+                    <td>@movie.Title</td>
+                    <td>@movie.Year</td>
+                    <td>@movie.Genre</td>
+                    <td>@movie.Duration</td>
+                    <td>
+                        <a href="@($"movies/edit?id={movie.Id}")">Redigera</a> |
+                        <a href="@($"movies/details?id={movie.Id}")">Detaljer</a> |
+                        <a href="@($"movies/delete?id={movie.Id}")">Radera</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<MovieDto> movies = new();
+
+    private bool IsLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            movies = await MovieApi.GetMoviesAsync();
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = $"Ett fel uppstod vid hämtning av filmer: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+}

@@ -1,9 +1,9 @@
-﻿using Movie.Service.Contracts;
-using Movie.Core.DomainContracts;
+﻿using Movie.Core.DomainContracts;
 using Movie.Core.DTO;
 using Movie.Core.Model;
 using Movie.Core.Pagination;
 using Movie.Core.Exceptions;
+using Movie.Service.Contracts.Services;
 
 namespace Movie.Services;
 
@@ -115,7 +115,8 @@ internal class MovieService : IMovieService
 
     public async Task<MovieDto> PostMovie(MovieCreateDto incommingMovie)
     {
-        if (!await _unitOfWork.Movies.AnyAsync(incommingMovie.GenreId))
+        Genre? genre = await _unitOfWork.Movies.GetGenre(incommingMovie.GenreId);
+        if (genre is null)
             throw new BadRequestException($"Genre with id {incommingMovie.GenreId} does not exist.");
 
         var movieToCreate = new VideoMovie
@@ -136,7 +137,7 @@ internal class MovieService : IMovieService
             Title = movie.Title,
             Year = movie.Year,
             Duration = movie.Duration,
-            Genre = movie.Genre.GenreName
+            Genre = genre.GenreName
         };
 
         return movieDto;
@@ -177,17 +178,17 @@ internal class MovieService : IMovieService
 
         var movie = await _unitOfWork.Movies.GetMovie(movieId, false, false);
 
-        if (movieDto.Genre.HasValue) { 
-            var genre = await _unitOfWork.Movies.GetGenre(movieDto.Genre.Value);
+        if (movieDto.GenreId.HasValue) { 
+            var genre = await _unitOfWork.Movies.GetGenre(movieDto.GenreId.Value);
 
             if (genre is null)
-                throw new BadRequestException($"Genre with id {movieDto.Genre.Value} does not exist.");
+                throw new BadRequestException($"Genre with id {movieDto.GenreId.Value} does not exist.");
         }
 
         movie!.Title = movieDto.Title ?? movie.Title;
         movie.Year = movieDto.Year ?? movie.Year;
         movie.Duration = movieDto.Duration ?? movie.Duration;
-        movie.GenreId = movieDto.Genre ?? movie.GenreId;
+        movie.GenreId = movieDto.GenreId ?? movie.GenreId;
 
         await _unitOfWork.CompleteAsync();
 
@@ -232,5 +233,15 @@ internal class MovieService : IMovieService
         await _unitOfWork.CompleteAsync();
 
         return true;
+    }
+
+    public async Task<List<GenreDto>> GetGenres()
+    {
+        var genres = await _unitOfWork.Movies.GetGenres();
+        return genres.Select(g => new GenreDto
+        {
+            GenreId = g.Id,
+            GenreName = g.GenreName
+        }).ToList();
     }
 }

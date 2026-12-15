@@ -1,7 +1,7 @@
 ﻿using Movie.Core.DTO;
 using Movie.Core.Pagination;
 
-namespace Movie.Service.Contracts;
+namespace Movie.Service.Contracts.Services;
 
 public interface IActorService
 {

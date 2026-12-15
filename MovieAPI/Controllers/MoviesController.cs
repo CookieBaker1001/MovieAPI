@@ -182,4 +182,15 @@ public class MoviesController : ControllerBase
             return NotFound("Could not delete movie.");
         return NoContent();
     }
+
+    [HttpGet("genres")]
+    public async Task<ActionResult<List<GenreDto>>> GetGenres()
+    {
+        var genres = await _serviceManager.MovieService.GetGenres();
+        foreach (var genre in genres)
+        {
+            Console.WriteLine($"Genre: {genre.GenreId}, {genre.GenreName}");
+        }
+        return Ok(genres);
+    }
 }

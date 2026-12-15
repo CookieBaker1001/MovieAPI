@@ -1,17 +1,21 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Movie.Core.DTO;
 using Movie.Core.DomainContracts;
-using Movie.Service.Contracts;
+using Movie.Core.DTO;
 using Movie.Core.Pagination;
+using Movie.Service.Contracts;
+using System.Text;
 
 namespace MovieAPI.Controllers;
 
 /// <summary>
 /// Controller for managing actors in the MovieAPI. Provides endpoints for retrieving, creating, updating, and deleting actors, as well as retrieving actor details and associated movies.
 /// </summary>
-[Route("api/[controller]")]
 [ApiController]
+[Route("api/v{version:ApiVersion}/[controller]")]
+[ApiVersion("1.0")]
+[ApiVersion("2.0")]
 public class ActorsController : ControllerBase
 {
     private readonly IServiceManager _serviceManager;
@@ -34,6 +38,7 @@ public class ActorsController : ControllerBase
     /// <param name="page">The page number to return.</param>
     /// <returns>A list of actors with added metadata.</returns>
     [HttpGet]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult<PagedResult<ActorDto>>> GetActors(
         [FromQuery] string? name, int? birthYear, int pageSize = 10, int page = 1)
     {
@@ -48,6 +53,7 @@ public class ActorsController : ControllerBase
     /// <param name="withMovies">Do you want to include the movies that this actor has appeared in?</param>
     /// <returns>An actor.</returns>
     [HttpGet("{actorId}")]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult<ActorDto>> GetActor(int actorId, [FromQuery] bool? withMovies)
     {
         var result = await _serviceManager.ActorService.GetActor(actorId, withMovies);
@@ -63,6 +69,7 @@ public class ActorsController : ControllerBase
     /// <param name="actorId">The ID of the actor to assign.</param>
     /// <returns>Nothing.</returns>
     [HttpPost("{movieId}/actors/{actorId}")]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult> AddActorToMovie(int movieId, int actorId)
     {
         var result = await _serviceManager.ActorService.AddActorToMovie(movieId, actorId);
@@ -77,6 +84,7 @@ public class ActorsController : ControllerBase
     /// <param name="actorDto">The data for the new actor.</param>
     /// <returns>An actor.</returns>
     [HttpPost]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult<ActorDto>> PostActor(ActorCreateDto actorDto)
     {
         if (!ModelState.IsValid)
@@ -92,6 +100,7 @@ public class ActorsController : ControllerBase
     /// <param name="actorDto">The data for the updated actor.</param>
     /// <returns>Nothing.</returns>
     [HttpPut("{actorId}")]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult> PutActor(int actorId, ActorUpdateDto actorDto)
     {
         if (!ModelState.IsValid)
@@ -108,6 +117,7 @@ public class ActorsController : ControllerBase
     /// <param name="actorId">The ID of the actor to delete.</param>
     /// <returns>Nothing.</returns>
     [HttpDelete("{actorId}")]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult> DeleteActor(int actorId)
     {
         if (!ModelState.IsValid)
@@ -116,5 +126,22 @@ public class ActorsController : ControllerBase
         if (!result)
             return NotFound("Could not delete the specified actor.");
         return NoContent();
+    }
+
+    /// <summary>
+    /// Test endpoint for version 2 of the controller
+    /// </summary>
+    /// <param name="name">Name parameter</param>
+    /// <param name="age">Age parameter</param>
+    /// <returns>Greeting string</returns>
+    [HttpGet]
+    [MapToApiVersion("2.0")]
+    public async Task<ActionResult> GetRandomInfoV2([FromQuery] string? name, int? age)
+    {
+        StringBuilder result = new StringBuilder();
+        result.AppendLine($"Hello from version 2 of the Actors Controller!");
+        if (name is not null) result.AppendLine($"Your name is {name}");
+        if (age is not null) result.AppendLine($"Your age is {age}");
+        return Ok(result.ToString());
     }
 }

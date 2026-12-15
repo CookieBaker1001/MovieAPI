@@ -11,6 +11,7 @@ using System.Reflection;
 using System.Text.Json;
 using Microsoft.AspNetCore.JsonPatch;
 using MovieAPI.Middleware;
+using Asp.Versioning;
 
 namespace MovieAPI;
 
@@ -54,6 +55,17 @@ public class Program
                     System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
             }).AddNewtonsoftJson();
 
+        builder.Services.AddApiVersioning(options =>
+        {
+            options.DefaultApiVersion = new ApiVersion(1, 0);
+            options.AssumeDefaultVersionWhenUnspecified = true;
+            options.ReportApiVersions = true;
+        })
+            .AddApiExplorer(options => {
+                options.GroupNameFormat = "'v'VVV";
+                options.SubstituteApiVersionInUrl = true;
+            });
+
         builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
         builder.Services.AddProblemDetails(options => {
             options.CustomizeProblemDetails = context => {
@@ -69,6 +81,17 @@ public class Program
             var xmlFilename = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
             options.IncludeXmlComments(
                 Path.Combine(AppContext.BaseDirectory, xmlFilename));
+
+            options.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
+            {
+                Title = "Movie API",
+                Version = "v1"
+            });
+            options.SwaggerDoc("v2", new Microsoft.OpenApi.OpenApiInfo
+            {
+                Title = "Movie API",
+                Version = "v2"
+            });
         });
 
         var app = builder.Build();
@@ -85,7 +108,10 @@ public class Program
             //app.MapOpenApi();
 
             app.UseSwagger();
-            app.UseSwaggerUI();
+            app.UseSwaggerUI(options => {
+                options.SwaggerEndpoint("v1/swagger.json", "Movie API v1");
+                options.SwaggerEndpoint("v2/swagger.json", "Movie API v2");
+            });
         }
 
         app.UseExceptionHandler();

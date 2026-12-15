@@ -1,18 +1,20 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Movie.Core.DTO;
-using Movie.Core.DomainContracts;
 using Movie.Service.Contracts;
 using Movie.Core.Pagination;
 using Microsoft.AspNetCore.JsonPatch;
+using Asp.Versioning;
+using System.Text;
 
 namespace MovieAPI.Controllers;
 
 /// <summary>
 /// Controller for managing movies in the MovieAPI. Provides endpoints for retrieving, creating, updating, and deleting movies, as well as retrieving movie details and associated actors.
 /// </summary>
-[Route("api/[controller]")]
 [ApiController]
+[Route("api/v{version:ApiVersion}/[controller]")]
+[ApiVersion("1.0")]
+[ApiVersion("2.0")]
 public class MoviesController : ControllerBase
 {
     private readonly IServiceManager _serviceManager;
@@ -36,6 +38,7 @@ public class MoviesController : ControllerBase
     /// <param name="page">The page number to return.</param>
     /// <returns>A list of movies with added metadata.</returns>
     [HttpGet]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult<PagedResult<MovieDto>>> GetMovies(
         [FromQuery] string? genre, int? year, string? actor, 
         int pageSize = 10, int page = 1)
@@ -52,6 +55,7 @@ public class MoviesController : ControllerBase
     /// <param name="withDetails">Whether to include the details in the response.</param>
     /// <returns>A movie.</returns>
     [HttpGet("{movieId}")]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult<MovieDto>> GetMovie(int movieId, [FromQuery] bool? withDetails, bool? withActors)
     {
         var result = await _serviceManager.MovieService.GetMovie(movieId, withDetails, withActors);
@@ -67,6 +71,7 @@ public class MoviesController : ControllerBase
     /// <param name="movieId">The ID of the movie for which to retrieve details.</param>
     /// <returns>A movie summary.</returns>
     [HttpGet("{movieId}/details")]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult<MovieSummaryDto>> GetMovieSummary(int movieId) 
     {
         //var result = await _unitOfWork.Movies.GetMovieDetails(movieId);
@@ -82,6 +87,7 @@ public class MoviesController : ControllerBase
     /// <param name="incommingMovie">The data for the new movie.</param>
     /// <returns>A movie.</returns>
     [HttpPost]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult<MovieCreateDto>> PostMovie(MovieCreateDto incommingMovie)
     {
         if (!ModelState.IsValid)
@@ -99,6 +105,7 @@ public class MoviesController : ControllerBase
     /// <param name="details">The details to add.</param>
     /// <returns>A movie details entry.</returns>
     [HttpPost("{movieId}")]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult<MovieDetailsCreateDto>> PostMovieDetails(int movieId, MovieDetailsCreateDto details)
     {
         if (!ModelState.IsValid)
@@ -116,6 +123,7 @@ public class MoviesController : ControllerBase
     /// <param name="movieDto">The data for the updated movie.</param>
     /// <returns>Nothing.</returns>
     [HttpPut("{movieId}")]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult> PutMovie(int movieId, MovieUpdateDto movieDto)
     {
         if (!ModelState.IsValid)
@@ -133,6 +141,7 @@ public class MoviesController : ControllerBase
     /// <param name="patchDoc">The JSON Patch document containing the updates.</param>
     /// <returns>Nothing.</returns>
     [HttpPatch("{movieId}")]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult> PatchMovie(int movieId, [FromBody] JsonPatchDocument<MoviePatchDto> patchDocument)
     {
         if (patchDocument is null)
@@ -175,6 +184,7 @@ public class MoviesController : ControllerBase
     /// <param name="movieId">The ID of the movie to delete.</param>
     /// <returns>Nothing.</returns>
     [HttpDelete("{movieId}")]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult> DeleteMovie(int movieId)
     {
         var result = await _serviceManager.MovieService.DeleteMovie(movieId);
@@ -184,6 +194,7 @@ public class MoviesController : ControllerBase
     }
 
     [HttpGet("genres")]
+    [MapToApiVersion("1.0")]
     public async Task<ActionResult<List<GenreDto>>> GetGenres()
     {
         var genres = await _serviceManager.MovieService.GetGenres();
@@ -192,5 +203,22 @@ public class MoviesController : ControllerBase
             Console.WriteLine($"Genre: {genre.GenreId}, {genre.GenreName}");
         }
         return Ok(genres);
+    }
+
+    /// <summary>
+    /// Test endpoint for version 2 of the controller
+    /// </summary>
+    /// <param name="name">Name parameter</param>
+    /// <param name="age">Age parameter</param>
+    /// <returns>Greeting string</returns>
+    [HttpGet]
+    [MapToApiVersion("2.0")]
+    public async Task<ActionResult> GetRandomInfoV2([FromQuery] string? name, int? age)
+    {
+        StringBuilder result = new StringBuilder();
+        result.AppendLine($"Hello from version 2 of the Movies Controller!");
+        if (name is not null) result.AppendLine($"Your name is {name}");
+        if (age is not null) result.AppendLine($"Your age is {age}");
+        return Ok(result.ToString());
     }
 }

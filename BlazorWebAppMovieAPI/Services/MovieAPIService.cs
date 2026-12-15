@@ -12,6 +12,7 @@ public class MovieAPIService
         _httpClientFactory = httpClientFactory;
     }
 
+    #region Movies
     private HttpClient CreateClient() => 
         _httpClientFactory.CreateClient("MovieAPI");
 
@@ -60,17 +61,33 @@ public class MovieAPIService
         await client.PutAsJsonAsync($"api/movies/{id}", updateMovieDto);
     }
 
+    public async Task<bool> DeleteMovieAsync(int id)
+    {
+        using var client = CreateClient();
+        var response = await client.DeleteAsync($"api/movies/{id}");
+        if (!response.IsSuccessStatusCode)
+        {
+            return false;
+        }
+        return true;
+    }
+    #endregion Movies
+
+    #region Genres
     public async Task<List<GenreDto>> GetGenresAsync()
     {
         using var client = CreateClient();
         var result = await client.GetFromJsonAsync<List<GenreDto>>("api/movies/genres");
         return result ?? new List<GenreDto>();
     }
+    #endregion Genres
 
+    #region Actors
     public async Task<List<ActorDto>> GetActorsAsync()
     {
         using var client = CreateClient();
         var result = await client.GetFromJsonAsync<PagedResult<ActorDto>>("api/actors");
         return result?.Data.ToList() ?? new List<ActorDto>();
     }
+    #endregion Actors
 }

@@ -90,13 +90,6 @@ else
   {
         if (Movie is not null)
         {
-    
-            Console.WriteLine($"Title: {Id}");
-            Console.WriteLine($"Title: {Movie?.Title}");
-            Console.WriteLine($"Year: {Movie?.Year}");
-            Console.WriteLine($"Duration: {Movie?.Duration}");
-            Console.WriteLine($"GenreId: {Movie?.GenreId}");
-
             try
             {
                 await MovieApi.UpdateMovieAsync(Id, new UpdateMovieDto
@@ -107,7 +100,6 @@ else
                     Duration = Movie.Duration,
                     GenreId = Movie.GenreId
                 });
-                Console.WriteLine($"GenreId: {Movie.GenreId}");
                 NavigationManager.NavigateTo($"/movies/details?id={Id}");
             }
             catch (HttpRequestException ex)

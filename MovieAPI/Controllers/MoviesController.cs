@@ -19,15 +19,18 @@ namespace MovieAPI.Controllers;
 [Authorize]
 public class MoviesController : ControllerBase
 {
+    private readonly ILogger<MoviesController> _logger;
     private readonly IServiceManager _serviceManager;
 
     /// <summary>
     /// Allows the controller to access the service layer for movie-related operations.
     /// </summary>
     /// <param name="serviceManager">An instance of the service manager.</param>
-    public MoviesController(IServiceManager serviceManager)
+    /// <param name="logger">An instance of the logger.</param>
+    public MoviesController(IServiceManager serviceManager, ILogger<MoviesController> logger)
     {
         _serviceManager = serviceManager;
+        _logger = logger;
     }
 
     /// <summary>
@@ -42,10 +45,11 @@ public class MoviesController : ControllerBase
     [HttpGet]
     [MapToApiVersion("1.0")]
     public async Task<ActionResult<PagedResult<MovieDto>>> GetMovies(
-        [FromQuery] string? genre, int? year, string? actor, 
+        [FromQuery] string? genre, int? year, string? actor,
         int pageSize = 10, int page = 1)
     {
         var result = await _serviceManager.MovieService.GetMovies(genre, year, actor, pageSize, page);
+        _logger.LogInformation(" - Fetching movies - \nGenre: {0}, Year: {1}, Actor: {2}", genre, year, actor);
         return Ok(result);
     }
 
@@ -61,9 +65,12 @@ public class MoviesController : ControllerBase
     public async Task<ActionResult<MovieDto>> GetMovie(int movieId, [FromQuery] bool? withDetails, bool? withActors)
     {
         var result = await _serviceManager.MovieService.GetMovie(movieId, withDetails, withActors);
-        //var result = await _unitOfWork.Movies.GetMovie(movieId, withActors);
         if (result is null)
+        {
+            _logger.LogWarning("Movie with ID {0} not found.", movieId);
             return NotFound("Could not find the specified movie.");
+        }
+        _logger.LogInformation(" - Fetching Movie - \nMovie with ID {0} was retrieved successfully.", movieId);
         return Ok(result);
     }
 
@@ -74,12 +81,16 @@ public class MoviesController : ControllerBase
     /// <returns>A movie summary.</returns>
     [HttpGet("{movieId}/details")]
     [MapToApiVersion("1.0")]
-    public async Task<ActionResult<MovieSummaryDto>> GetMovieSummary(int movieId) 
+    public async Task<ActionResult<MovieSummaryDto>> GetMovieSummary(int movieId)
     {
         //var result = await _unitOfWork.Movies.GetMovieDetails(movieId);
         var result = await _serviceManager.MovieService.GetMovieSummary(movieId);
         if (result is null)
+        {
+            _logger.LogWarning("Movie details for movie ID {0} not found.", movieId);
             return NotFound("Could not find details for the specified movie.");
+        }
+        _logger.LogInformation(" - Fetching Movie Details - \nMovie details for movie ID {0} were retrieved successfully.", movieId);
         return Ok(result);
     }
 
@@ -93,10 +104,17 @@ public class MoviesController : ControllerBase
     public async Task<ActionResult<MovieCreateDto>> PostMovie(MovieCreateDto incommingMovie)
     {
         if (!ModelState.IsValid)
+        {
+            _logger.LogWarning("Invalid ModelState received as parameter: {0}", ModelState);
             return BadRequest(ModelState);
+        }
         var result = await _serviceManager.MovieService.PostMovie(incommingMovie);
         if (result is null)
+        {
+            _logger.LogWarning("Failed to create movie with title: {0}", incommingMovie.Title);
             return BadRequest("Failed to create movie.");
+        }
+        _logger.LogInformation(" - Creating Movie - \nMovie with title {0} was created successfully with ID {1}.", incommingMovie.Title, result.Id);
         return CreatedAtAction("PostMovie", new { id = result.Id }, result);
     }
 
@@ -111,10 +129,17 @@ public class MoviesController : ControllerBase
     public async Task<ActionResult<MovieDetailsCreateDto>> PostMovieDetails(int movieId, MovieDetailsCreateDto details)
     {
         if (!ModelState.IsValid)
+        {
+            _logger.LogWarning("Invalid ModelState received as parameter: {0}", ModelState);
             return BadRequest(ModelState);
+        }
         var result = await _serviceManager.MovieService.PostMovieDetails(movieId, details);
         if (result is null)
+        {
+            _logger.LogWarning("Failed to create movie details for movie ID: {0}", movieId);
             return BadRequest("Failed to create movie details.");
+        }
+        _logger.LogInformation(" - Creating Movie Details - \nMovie details for movie ID {0} were created successfully.", movieId);
         return CreatedAtAction("PostMovieDetails", result);
     }
 
@@ -129,10 +154,17 @@ public class MoviesController : ControllerBase
     public async Task<ActionResult> PutMovie(int movieId, MovieUpdateDto movieDto)
     {
         if (!ModelState.IsValid)
+        {
+            _logger.LogWarning("Invalid ModelState received as parameter: {0}", ModelState);
             return BadRequest(ModelState);
+        }
         var result = await _serviceManager.MovieService.PutMovie(movieId, movieDto);
         if (!result)
+        {
+            _logger.LogWarning("Failed to update movie with ID: {0}", movieId);
             return NotFound("Could not update movie.");
+        }
+        _logger.LogInformation(" - Updating Movie - \nMovie with ID {0} was updated successfully.", movieId);
         return NoContent();
     }
 
@@ -147,12 +179,17 @@ public class MoviesController : ControllerBase
     public async Task<ActionResult> PatchMovie(int movieId, [FromBody] JsonPatchDocument<MoviePatchDto> patchDocument)
     {
         if (patchDocument is null)
+        {
+            _logger.LogWarning("Invalid JSON Patch document received as parameter for movie ID: {0}", movieId);
             return BadRequest();
-
+        }
         var movie = await _serviceManager.MovieService.GetMovie(movieId, true, false);
 
         if (movie is null)
+        {
+            _logger.LogWarning("Movie with ID {0} not found for patching.", movieId);
             return NotFound();
+        }
 
         var movieDetails = await _serviceManager.MovieService.GetMovieDetails(movieId);
 
@@ -170,13 +207,16 @@ public class MoviesController : ControllerBase
         patchDocument.ApplyTo(moviePatchDto, ModelState);
 
         if (!ModelState.IsValid)
+        {
+            _logger.LogWarning("Invalid ModelState after applying JSON Patch document for movie ID: {0}. ModelState: {1}", movieId, ModelState);
             return BadRequest(ModelState);
-
+        }
         if (!TryValidateModel(movie))
             return ValidationProblem(ModelState);
 
         await _serviceManager.MovieService.PatchMovie(movieId, moviePatchDto);
 
+        _logger.LogInformation(" - Patching Movie - \nMovie with ID: {0} was successfully patched.", movieId);
         return NoContent();
     }
 
@@ -191,10 +231,18 @@ public class MoviesController : ControllerBase
     {
         var result = await _serviceManager.MovieService.DeleteMovie(movieId);
         if (!result)
+        {
+            _logger.LogWarning("Failed to delete movie with ID: {0}", movieId);
             return NotFound("Could not delete movie.");
+        }
+        _logger.LogInformation(" - Deleting Movie - \nMovie with ID {0} was deleted successfully.", movieId);
         return NoContent();
     }
 
+    /// <summary>
+    /// Endpoint for fetching the names of all genres.
+    /// </summary>
+    /// <returns>A list of genres</returns>
     [HttpGet("genres")]
     [MapToApiVersion("1.0")]
     public async Task<ActionResult<List<GenreDto>>> GetGenres()
@@ -204,6 +252,7 @@ public class MoviesController : ControllerBase
         {
             Console.WriteLine($"Genre: {genre.GenreId}, {genre.GenreName}");
         }
+        _logger.LogInformation(" - Fetching Genres - \nRetrieved {0} genres.", genres.Count);
         return Ok(genres);
     }
 
@@ -221,6 +270,7 @@ public class MoviesController : ControllerBase
         result.AppendLine($"Hello from version 2 of the Movies Controller!");
         if (name is not null) result.AppendLine($"Your name is {name}");
         if (age is not null) result.AppendLine($"Your age is {age}");
+        _logger.LogInformation(" - Fetching Random Info V2 - \nName: {0}, Age: {1}", name, age);
         return Ok(result.ToString());
     }
 }

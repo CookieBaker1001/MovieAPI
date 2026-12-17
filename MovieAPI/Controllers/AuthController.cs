@@ -1,6 +1,7 @@
 ﻿using Asp.Versioning;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -47,15 +48,27 @@ namespace MovieAPI.Controllers
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JwtSettings:Secret"] ?? string.Empty));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-            var token = new JwtSecurityToken(
-                issuer: _configuration["JwtSettings:Issuer"],
-                audience: _configuration["JwtSettings:Audience"],
-                claims: claims,
-                expires: DateTime.Now.AddMinutes(30),
-                signingCredentials: creds
-                );
+            //var token = new JwtSecurityToken(
+            //    issuer: _configuration["JwtSettings:Issuer"],
+            //    audience: _configuration["JwtSettings:Audience"],
+            //    claims: claims,
+            //    expires: DateTime.Now.AddMinutes(30),
+            //    signingCredentials: creds
+            //    );
 
-            return Ok(new { Token = new JwtSecurityTokenHandler().WriteToken(token) });
+            //return Ok(new { Token = new JwtSecurityTokenHandler().WriteToken(token) });
+
+            var descriptor = new SecurityTokenDescriptor { 
+                Issuer = _configuration["JwtSettings:Issuer"],
+                Audience = _configuration["JwtSettings:Audience"],
+                Subject = new ClaimsIdentity(claims),
+                Expires = DateTime.Now.AddMinutes(30),
+                SigningCredentials = creds
+            };
+
+            var token = new JsonWebTokenHandler().CreateToken(descriptor);
+
+            return Ok(new { Token = token } );
         }
     }
 

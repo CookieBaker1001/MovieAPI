@@ -66,7 +66,7 @@ public class ActorsController : ControllerBase
         var result = await _serviceManager.ActorService.GetActor(actorId, withMovies);
         if (result is null)
         {
-            _logger.LogWarning("Actor with ID {0} not found.", actorId);
+            _logger.LogWarning("Actor with Id {0} not found.", actorId);
             return NotFound("Could not find the specified actor.");
         }
         _logger.LogInformation("Successfully fetched actor with Id {0}.", actorId);
@@ -103,7 +103,7 @@ public class ActorsController : ControllerBase
     [MapToApiVersion("1.0")]
     public async Task<ActionResult<ActorDto>> PostActor(ActorCreateDto actorDto)
     {
-        _logger.LogInformation("Creating new actor\nParams:\n Name: {0}, Birth Year: {1}.", actorDto.Name, actorDto.BirthYear);
+        _logger.LogInformation("Creating new actor\nParams:\n ActorDto: {0}.", actorDto);
         if (!ModelState.IsValid)
         {
             _logger.LogWarning("Invalid ModelState received as parameter: {0}", ModelState);
@@ -124,7 +124,7 @@ public class ActorsController : ControllerBase
     [MapToApiVersion("1.0")]
     public async Task<ActionResult> PutActor(int actorId, ActorUpdateDto actorDto)
     {
-        _logger.LogInformation("Updating actor\nParams:\n ActorId: {0}, ActorDto: Name: {1}, Birth Year: {2}.", actorId, actorDto.Name, actorDto.BirthYear);
+        _logger.LogInformation("Updating actor\nParams:\n ActorId: {0}, ActorDto: {1}.", actorId, actorDto);
         if (!ModelState.IsValid)
         {
             _logger.LogWarning("Invalid ModelState received as parameter: {0}", ModelState);

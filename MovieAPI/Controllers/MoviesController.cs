@@ -49,7 +49,7 @@ public class MoviesController : ControllerBase
         int pageSize = 10, int page = 1)
     {
         var result = await _serviceManager.MovieService.GetMovies(genre, year, actor, pageSize, page);
-        _logger.LogInformation(" - Fetching movies - \nGenre: {0}, Year: {1}, Actor: {2}", genre, year, actor);
+        _logger.LogInformation(" - Fetching movies - \nGenre: {0}, Year: {1}, Actor: {2}, Page Size: {3}, Page: {4}", genre, year, actor, pageSize, page);
         return Ok(result);
     }
 

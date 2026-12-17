@@ -19,14 +19,17 @@ namespace MovieAPI.Controllers;
 public class ReviewsController : ControllerBase
 {
     private readonly IServiceManager _serviceManager;
+    private readonly ILogger<ReviewsController> _logger;
 
     /// <summary>
     /// Allows the controller to access the service layer for review-related operations.
     /// </summary>
     /// <param name="serviceManager">An instance of the service manager.</param>
-    public ReviewsController(IServiceManager serviceManager)
+    /// <param name="logger">An instance of the logger.</param>
+    public ReviewsController(IServiceManager serviceManager, ILogger<ReviewsController> logger)
     {
         _serviceManager = serviceManager;
+        _logger = logger;
     }
 
     /// <summary>
@@ -39,7 +42,10 @@ public class ReviewsController : ControllerBase
     [MapToApiVersion("1.0")]
     public async Task<ActionResult<PagedResult<ReviewDto>?>> GetReviews(int pageSize = 10, int page = 1)
     {
+        _logger.LogInformation("Fetching reviews\nParams:\n Page Size: {0}, Page: {1}.", pageSize, page);
         var result = await _serviceManager.ReviewService.GetReviews(pageSize, page);
+
+        _logger.LogInformation("Successfully fetched reviews.");
         return Ok(result);
     }
 
@@ -54,9 +60,14 @@ public class ReviewsController : ControllerBase
     [MapToApiVersion("1.0")]
     public async Task<ActionResult<PagedResult<ReviewDto>?>> GetReviewsForMovie(int movieId, int pageSize = 10, int page = 1)
     {
+        _logger.LogInformation("Fetching reviews for movie\nParams:\n MovieId: {0}, Page Size: {1}, Page: {2}.", movieId, pageSize, page);
         var result = await _serviceManager.ReviewService.GetReviewsForMovie(movieId, pageSize, page);
         if (result is null)
+        {
+            _logger.LogWarning("No reviews found for movie with Id {0}.", movieId);
             return NotFound("Could not find reviews for the specified movie.");
+        }
+        _logger.LogInformation("Successfully fetched reviews for movie with Id {0}.", movieId);
         return Ok(result);
     }
 
@@ -70,11 +81,19 @@ public class ReviewsController : ControllerBase
     [MapToApiVersion("1.0")]
     public async Task<ActionResult<ReviewCreateDto>> PostReview(int movieId, ReviewCreateDto incomingReview)
     {
+        _logger.LogInformation("Creating review\nParams:\n MovieId: {0} Incoming Review: {1}.", movieId, incomingReview);
         if (!ModelState.IsValid)
+        {
+            _logger.LogWarning("Invalid ModelState received as parameter: {0}", ModelState);
             return BadRequest(ModelState);
+        }
         var result = await _serviceManager.ReviewService.PostReview(movieId, incomingReview);
         if (result is null)
+        {
+            _logger.LogWarning("Failed to create review for movie with Id {0}.", movieId);
             return BadRequest("Review could not be created.");
+        }
+        _logger.LogInformation("Successfully created review for movie with Id {0}.", movieId);
         return CreatedAtAction("PostReview", incomingReview);
     }
 
@@ -88,11 +107,19 @@ public class ReviewsController : ControllerBase
     [MapToApiVersion("1.0")]
     public async Task<ActionResult> PutReview(int reviewId, ReviewUpdateDto reviewDto)
     {
+        _logger.LogInformation("Updating review\nParams:\n ReviewId: {0}, Incoming Review: {1}.", reviewId, reviewDto);
         if (!ModelState.IsValid)
+        {
+            _logger.LogWarning("Invalid ModelState received as parameter: {0}", ModelState);
             return BadRequest(ModelState);
+        }
         var result = await _serviceManager.ReviewService.PutReview(reviewId, reviewDto);
         if (!result)
+        {
+            _logger.LogWarning("Failed to update review with Id {0}.", reviewId);
             return NotFound("Could not update review.");
+        }
+        _logger.LogInformation("Successfully updated review with Id {0}.", reviewId);
         return NoContent();
     }
 
@@ -105,9 +132,14 @@ public class ReviewsController : ControllerBase
     [MapToApiVersion("1.0")]
     public async Task<ActionResult> DeleteReview(int reviewId)
     {
+        _logger.LogInformation("Deleting review\nParams:\n ReviewId {0}.", reviewId);
         var result = await _serviceManager.ReviewService.DeleteReview(reviewId);
         if (!result)
+        {
+            _logger.LogWarning("Failed to delete review with Id {0}.", reviewId);
             return NotFound("Could not delete review.");
+        }
+        _logger.LogInformation("Successfully deleted review with Id {0}.", reviewId);
         return NoContent();
     }
 
@@ -121,6 +153,7 @@ public class ReviewsController : ControllerBase
     [MapToApiVersion("2.0")]
     public async Task<ActionResult> GetRandomInfoV2([FromQuery] string? name, int? age)
     {
+        _logger.LogInformation("Getting random info from version 2 of the Reviews Controller.\nParams:\n Name: {0}, Age: {1}.", name, age);
         StringBuilder result = new StringBuilder();
         result.AppendLine($"Hello from version 2 of the Reviews Controller!");
         if (name is not null) result.AppendLine($"Your name is {name}");

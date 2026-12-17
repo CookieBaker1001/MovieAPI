@@ -19,14 +19,17 @@ namespace MovieAPI.Controllers;
 public class ActorsController : ControllerBase
 {
     private readonly IServiceManager _serviceManager;
+    private readonly ILogger<ActorsController> _logger;
 
     /// <summary>
     /// Allows the controller to access the service layer for actor-related operations.
     /// </summary>
     /// <param name="serviceManager">An instance of the service manager.</param>
-    public ActorsController(IServiceManager serviceManager)
+    /// <param name="logger">An instance of the logger.</param>
+    public ActorsController(IServiceManager serviceManager, ILogger<ActorsController> logger)
     {
         _serviceManager = serviceManager;
+        _logger = logger;
     }
 
     /// <summary>
@@ -42,7 +45,10 @@ public class ActorsController : ControllerBase
     public async Task<ActionResult<PagedResult<ActorDto>>> GetActors(
         [FromQuery] string? name, int? birthYear, int pageSize = 10, int page = 1)
     {
+        _logger.LogInformation("Fetching actors\nParams:\n Name: {0}, Birth Year: {1}, Page Size: {2}, Page: {3}", name, birthYear, pageSize, page);
         var result = await _serviceManager.ActorService.GetActors(name, birthYear, pageSize, page);
+        
+        _logger.LogInformation("Successfully fetched actors.");
         return Ok(result);
     }
 
@@ -56,9 +62,14 @@ public class ActorsController : ControllerBase
     [MapToApiVersion("1.0")]
     public async Task<ActionResult<ActorDto>> GetActor(int actorId, [FromQuery] bool? withMovies)
     {
+        _logger.LogInformation("Fetching actor\nParams:\n ActorId: {0}, Include Movies?: {1}", actorId, withMovies);
         var result = await _serviceManager.ActorService.GetActor(actorId, withMovies);
         if (result is null)
+        {
+            _logger.LogWarning("Actor with Id {0} not found.", actorId);
             return NotFound("Could not find the specified actor.");
+        }
+        _logger.LogInformation("Successfully fetched actor with Id {0}.", actorId);
         return Ok(result);
     }
 
@@ -72,9 +83,14 @@ public class ActorsController : ControllerBase
     [MapToApiVersion("1.0")]
     public async Task<ActionResult> AddActorToMovie(int movieId, int actorId)
     {
+        _logger.LogInformation("Adding actor to movie\nParams:\n MovieId {0} ActorId: {1}.", actorId, movieId);
         var result = await _serviceManager.ActorService.AddActorToMovie(movieId, actorId);
         if (!result)
+        {
+            _logger.LogWarning("Failed to add actor with Id {0} to movie with Id {1}.", actorId, movieId);
             return NotFound("Could not add actor to movie.");
+        }
+        _logger.LogInformation("Successfully added actor with Id {0} to movie with Id {1}.", actorId, movieId);
         return Ok();
     }
 
@@ -87,9 +103,14 @@ public class ActorsController : ControllerBase
     [MapToApiVersion("1.0")]
     public async Task<ActionResult<ActorDto>> PostActor(ActorCreateDto actorDto)
     {
+        _logger.LogInformation("Creating new actor\nParams:\n ActorDto: {0}.", actorDto);
         if (!ModelState.IsValid)
+        {
+            _logger.LogWarning("Invalid ModelState received as parameter: {0}", ModelState);
             return BadRequest(ModelState);
+        }
         var result = await _serviceManager.ActorService.PostActor(actorDto);
+        _logger.LogInformation("Successfully created actor with Id {0}.", result.Id);
         return CreatedAtAction("PostActor", new { id = result.Id }, actorDto);
     }
 
@@ -103,11 +124,19 @@ public class ActorsController : ControllerBase
     [MapToApiVersion("1.0")]
     public async Task<ActionResult> PutActor(int actorId, ActorUpdateDto actorDto)
     {
+        _logger.LogInformation("Updating actor\nParams:\n ActorId: {0}, ActorDto: {1}.", actorId, actorDto);
         if (!ModelState.IsValid)
+        {
+            _logger.LogWarning("Invalid ModelState received as parameter: {0}", ModelState);
             return BadRequest(ModelState);
+        }
         var result = await _serviceManager.ActorService.PutActor(actorId, actorDto);
         if (!result)
+        {
+            _logger.LogWarning("Failed to update actor with Id {0}.", actorId);
             return NotFound("Could not update the specified actor.");
+        }
+        _logger.LogInformation("Successfully updated actor with Id {0}.", actorId);
         return NoContent();
     }
 
@@ -120,11 +149,19 @@ public class ActorsController : ControllerBase
     [MapToApiVersion("1.0")]
     public async Task<ActionResult> DeleteActor(int actorId)
     {
+        _logger.LogInformation("Deleting actor\nParams:\n ActorId: {0}.", actorId);
         if (!ModelState.IsValid)
+        {
+            _logger.LogWarning("Invalid ModelState received as parameter: {0}", ModelState);
             return BadRequest(ModelState);
+        }
         var result = await _serviceManager.ActorService.DeleteActor(actorId);
         if (!result)
+        {
+            _logger.LogWarning("Failed to delete actor with Id {0}.", actorId);
             return NotFound("Could not delete the specified actor.");
+        }
+        _logger.LogInformation("Successfully deleted actor with Id {0}.", actorId);
         return NoContent();
     }
 
@@ -138,6 +175,7 @@ public class ActorsController : ControllerBase
     [MapToApiVersion("2.0")]
     public async Task<ActionResult> GetRandomInfoV2([FromQuery] string? name, int? age)
     {
+        _logger.LogInformation("Getting random info from version 2 of the Actors Controller.\nParams:\n Name: {0}, Age: {1}.", name, age);
         StringBuilder result = new StringBuilder();
         result.AppendLine($"Hello from version 2 of the Actors Controller!");
         if (name is not null) result.AppendLine($"Your name is {name}");

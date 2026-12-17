@@ -1,7 +1,6 @@
 using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Movie.Core.DomainContracts;
 using Movie.Core.DTO;
 using Movie.Core.Pagination;
 using Movie.Service.Contracts;
@@ -16,6 +15,7 @@ namespace MovieAPI.Controllers;
 [Route("api/v{version:ApiVersion}/[controller]")]
 [ApiVersion("1.0")]
 [ApiVersion("2.0")]
+[Authorize]
 public class ActorsController : ControllerBase
 {
     private readonly IServiceManager _serviceManager;

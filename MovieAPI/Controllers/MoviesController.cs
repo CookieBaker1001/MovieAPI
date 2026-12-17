@@ -5,6 +5,7 @@ using Movie.Core.Pagination;
 using Microsoft.AspNetCore.JsonPatch;
 using Asp.Versioning;
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MovieAPI.Controllers;
 
@@ -15,6 +16,7 @@ namespace MovieAPI.Controllers;
 [Route("api/v{version:ApiVersion}/[controller]")]
 [ApiVersion("1.0")]
 [ApiVersion("2.0")]
+[Authorize]
 public class MoviesController : ControllerBase
 {
     private readonly IServiceManager _serviceManager;
